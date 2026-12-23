@@ -188,6 +188,34 @@ def refresh_fx():
 try:refresh_fx()
 except Exception as e:print('FX retained',str(e)[:120])
 print('Feed keys',list(feed))
+import datetime,re,json,concurrent.futures,urllib.request
+def fundpe(sym):
+    url='https://stockanalysis.com/etf/'+sym.lower()+'/'
+    try:
+        src=subprocess.check_output(['curl','-fsSL','--max-time','12',url],timeout=14).decode()
+        d=datetime.datetime.strptime(re.search(r'([A-Z][a-z]+ \d{1,2}, 20\d\d), \d+:\d\d [AP]M E[DS]T',src)[1],'%b %d, %Y').date()
+        if d>today or d.weekday()>4:return
+        def field(label):
+            m=re.search(label+r'</td>\s*<td[^>]*>([0-9.]+)</td>',src)
+            return float(m[1]) if m and 0<float(m[1])<1000 else None
+        row=[str(d),field('PE Ratio'),field('Forward PE')]
+        if any(row[1:]):return row
+    except Exception as e: print(str(e));return
+def collectpe():
+    hist=feed.setdefault('fundPE',{})
+    syms='SPY ONEQ DIA IWM VXUS VGK EWJ EEM MCHI INDA'.split()
+    with concurrent.futures.ThreadPoolExecutor(3) as pool:
+        for sym,row in zip(syms,pool.map(fundpe,syms)):
+            if not row:print('P/E retained',sym);continue
+            rows=hist.setdefault(sym,[])
+            if rows and rows[-1][0]>row[0]:continue
+            if rows and rows[-1][0]==row[0]:
+                old=rows.pop()
+                row=[v or old[i] for i,v in enumerate(row)]
+            rows.append(row)
+            hist[sym]=rows[-300:]
+collectpe()
+
 payload='const feed='+json.dumps(feed,allow_nan=False,separators=(',',':')).replace('<',r'\u003c')+';'
 if marker:html=html[:marker.start()]+payload+html[marker.end():]
 else:html=html.replace('const data={',payload+'\nconst data={',1)
