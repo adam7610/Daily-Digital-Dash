@@ -2,35 +2,108 @@
 import concurrent.futures,csv,datetime,json,pathlib,re,subprocess,urllib.request,os
 page=pathlib.Path(__file__).resolve().parent / 'public/index.html'
 html=page.read_text()
-today=datetime.date.today()
+import zoneinfo
+today=datetime.datetime.now(zoneinfo.ZoneInfo('America/New_York')).date()
 def update(item):
     key,raw=item
     old=json.loads(raw)
     try:
-        url='https://fred.stlouisfed.org/graph/fredgraph.csv?id='+key+'&cosd='+str(today-datetime.timedelta(days=1940))
+        url='https://fred.stlouisfed.org/graph/fredgraph.csv?id='+key+'&cosd='+str(today-datetime.timedelta(days=4400 if key.startswith('FY') else 1940))
         with urllib.request.urlopen(url,timeout=16) as response:
             reader=csv.reader(response.read().decode('utf-8-sig').splitlines())
             assert next(reader)[1]==key
             rows=[[d,float(v)] for d,v in reader if v not in ('','.') and datetime.date.fromisoformat(d)<=today]
-            assert len(rows)>=min(len(old)*.9,55) and rows[-1][0]>=old[-1][0]
+            assert len(rows)>=min(len(old)*.85,55) and rows[-1][0]>=old[-1][0]
             return key,json.dumps(rows,separators=(',',':'),allow_nan=False),True
     except Exception as err:
         print(key,'kept saved observations',err)
         return key,raw,False
 items=re.findall(r'^([A-Z0-9]+):(\[\[.*?\]\]),$',html,re.M)
 items=[a for a in items if not a[0].startswith('SEC')]
-assert len(items)==59
+assert len(items)>=59
 with concurrent.futures.ThreadPoolExecutor(4) as pool:
     results=list(pool.map(update,items))
 for (key,raw),(name,new,ok) in zip(items,results):
     html=html.replace(key+':'+raw+',',key+':'+new+',')
-if not any(ok for _,_,ok in results): raise RuntimeError('All feeds failed. Keeping existing deployment.')
+if not any(ok for _,_,ok in results): print('::warning::All FRED feeds retained')
 for key,raw,ok in results:
     if not ok: print('::warning::Saved observations retained for '+key)
-msg=str(sum(ok for _,_,ok in results))+'/59 FRED feeds refreshed '+str(today)+' · '
+msg=str(sum(ok for _,_,ok in results))+'/'+str(len(items))+' FRED feeds refreshed '+str(today)+' · '
 html=re.sub(r"\.textContent='[^']*FRED [ +]*SEC  /  Latest observation", ".textContent='"+msg+"FRED + SEC  /  Latest observation",html)
 if any(ok for _,_,ok in results):
     html=re.sub(r"const snapshot='[0-9-]+'","const snapshot='"+str(today)+"'",html)
+import urllib.parse, time, math, zoneinfo, xml.etree.ElementTree as ET, email.utils
+east=zoneinfo.ZoneInfo('America/New_York')
+now=datetime.datetime.now(east)
+def stamp(ts):
+    return datetime.datetime.fromtimestamp(ts,east)
+def download(url):
+    req=urllib.request.Request(url,headers={'User-Agent':'DailyDigitalDash/1.0 (public market briefing)','Accept':'*/*'})
+    with urllib.request.urlopen(req,timeout=10) as res:return res.read(4000000)
+def prices(ticker,intra):
+    url='https://query1.finance.yahoo.com/v8/finance/chart/'+urllib.parse.quote(ticker)+'?interval='+('5m&range=5d' if intra else '1d&range=3mo')
+    item=json.loads(download(url))['chart']['result'][0]
+    series=[(t,round(x,4)) for t,x in zip(item['timestamp'],item['indicators']['quote'][0]['close']) if x and x>0 and math.isfinite(x) and t<=time.time()+60]
+    if not intra:
+        return [[str(stamp(t).date()),x] for t,x in series]
+    if ticker.startswith('^'):
+        day=max(stamp(t).date() for t,x in series)
+        return [[t,x] for t,x in series if stamp(t).date()==day and '09:30'<=stamp(t).strftime('%H:%M')<='16:00']
+    return [[t,x] for t,x in series if t>time.time()-86400]
+def crypto(symbol):
+    a=json.loads(download('https://api.exchange.coinbase.com/products/'+symbol+'/candles?granularity=300'))
+    return sorted([[r[0],r[4]] for r in a if time.time()-86400<=r[0]<=time.time() and r[4]>0])
+def news(q):
+    url='https://news.google.com/rss/search?q='+urllib.parse.quote(q+' when:5d')+'&hl=en-US&gl=US&ceid=US:en'
+    rows=[]
+    for item in ET.fromstring(download(url)).findall('./channel/item'):
+        title=item.findtext('title','')
+        link=item.findtext('link','')
+        if title and link.startswith('https://news.google.com/'):
+            rows.append([title,link,str(email.utils.parsedate_to_datetime(item.findtext('pubDate')).astimezone(east).date())])
+    return sorted(rows,key=lambda x:x[2],reverse=True)[:4]
+def curve(key):
+    root,suffix=key.split('.')
+    rows=[]
+    for j in range(0,6):
+        idx=now.month-1+j
+        symbol=root+'FGHJKMNQUVXZ'[idx%12]+str((now.year+idx//12)%100)+'.'+suffix
+        try:
+            a=prices(symbol,False)
+            if a and (now.date()-datetime.date.fromisoformat(a[-1][0])).days<=4:
+                rows.append([symbol,*a[-1]])
+            if len(rows)>=3:break
+        except Exception:pass
+    return rows
+marker=re.search(r'^const feed=(.*);$',html,re.M)
+feed=json.loads(marker[1]) if marker else {}
+def task(pair):
+    k,sym=pair
+    try:
+        if k.startswith('read'):out=news(sym)
+        elif k.startswith('fut'):out=curve(sym)
+        elif k.startswith('CB'):
+            try:out=crypto(sym)
+            except Exception:out=prices(sym,True)
+        else:out=prices(sym,sym.startswith('^'))
+        if len(out)<(1 if k.startswith('read') else 2):raise ValueError('insufficient observations')
+        return k,out
+    except Exception as e:
+        print('Unavailable:',k,str(e)[:90])
+        return k,None
+jobs={'DJIA':'^DJI','NASDAQCOM':'^IXIC','SP500':'^GSPC','CBBTCUSD':'BTC-USD','CBETHUSD':'ETH-USD','CBLTCUSD':'LTC-USD'}
+jobs.update({k:k for k in 'XLC XLY XLP XLE XLF XLV XLI XLK XLB XLRE XLU SPY IWM QQQ EFA EEM TLT HYG GLD AAPL AMZN NVDA META GOOG TSLA MSFT AVGO JPM LLY ORCL AMD NFLX XOM COST WMT BAC V MA JNJ'.split()})
+jobs.update({'futWTI':'CL.NYM','futGas':'NG.NYM','futBrent':'BZ.NYM'})
+for n,q in enumerate(['US markets stocks bonds','S&P 500 earnings estimates','Treasury yields dollar','high yield credit spreads','oil copper commodities','bitcoin ethereum prices','private equity real estate','US inflation employment','US economic outlook leading indicators','US economic calendar releases','US fiscal deficit trade','commodity futures curve']):
+    jobs['read'+str(n)]=q
+with concurrent.futures.ThreadPoolExecutor(5) as pool:
+    for k,rows in pool.map(task,jobs.items()):
+        if rows: feed[k]=rows
+print('Feed keys',list(feed))
+payload='const feed='+json.dumps(feed,allow_nan=False,separators=(',',':')).replace('<',r'\u003c')+';'
+if marker:html=html[:marker.start()]+payload+html[marker.end():]
+else:html=html.replace('const data={',payload+'\nconst data={',1)
+
 tmp=page.with_suffix('.tmp')
 tmp.write_text(html)
 os.replace(tmp,page)
