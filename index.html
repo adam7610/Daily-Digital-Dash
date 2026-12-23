@@ -12,7 +12,7 @@
 .heat{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.heat button{border-color:#142f3611;padding:11px}.heat button:hover{outline:2px solid #00766c}.heat small{color:#354f59}.heat strong{font-size:19px}
 .readgrid{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}.readgrid a{font-weight:600;color:#123846;line-height:1.42;text-decoration:none}.readgrid a:hover{text-decoration:underline}.readgrid small{margin-bottom:6px;text-transform:uppercase;letter-spacing:.6px;font-size:10px}
 .scroller{overflow-x:auto}.scroller table{min-width:550px}.scroller td{padding:10px 11px}.scroller th{padding:10px 11px}.scroller button{white-space:nowrap}
-.navhint{font-size:12px;color:#486672}nav{flex-wrap:wrap;gap:0 15px}#brand{padding-block:17px}#summary{margin:12px 0}
+.navhint{font-size:12px;color:#486672}nav{gap:0 15px}#brand{padding-block:17px}#summary{margin:12px 0}
 #summary .row{row-gap:6px}.cyclepick button{align-items:center;min-height:58px}.cyclepick button span{text-align:left}.cyclepick button small{display:block;font-size:10px;margin-top:3px}.cyclepick button.on small{color:#d4ebef}
 :is(#insight,#bottomEconomy) .scores{grid-template-columns:1fr 1fr}.scores>div{background:#123742;color:white;padding:19px}.scores small{color:#d6eeeb}.meter{position:relative;height:6px;background:#46656b;border-radius:7px;margin:12px 0}.meter i{display:block;height:100%;background:#95e6bb;border-radius:7px}
 #context{margin-bottom:14px}.rangehead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.metric em{font-style:normal;font-size:11px;color:#50707b}
@@ -27,8 +27,8 @@
 .heat{grid-auto-rows:1fr;gap:7px}.heat button{display:grid;grid-template-rows:1fr auto auto auto;align-items:start;line-height:1.25;font-size:14px;font-weight:600}.heat button small{font-weight:400;font-size:12px;overflow-wrap:anywhere}.heat button small:last-child{font-size:11px;color:#49636b}
 #categories{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}#categories button{padding:7px 11px;font-size:13px}#categories button[aria-pressed=true]{background:#123742;color:white}
 @media(max-width:1050px){.heat{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:750px){.heat{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.heat{grid-template-columns:repeat(2,minmax(0,1fr))}#reports b{width:100%}}
-body:has(#marketHero) #brand h1{display:none}
-body:has(#marketHero) #brand{padding:7px 0 0}
+
+
 #marketHero{background:#102e39;color:white;padding:18px;border:0;border-radius:14px}
 #insight #marketHero h2{font-size:clamp(20px,2vw,27px);margin:0;color:white;letter-spacing:-.7px}
 .heroTools,.recap{display:flex;align-items:center;flex-wrap:wrap;gap:10px;color:#adf6ca;font-size:13px}
@@ -58,6 +58,12 @@ body:has(#marketHero) #brand{padding:7px 0 0}
 .rangeScale{margin:15px 4px 20px;font-size:12px}.rangeScale>div:last-child{height:5px;border-radius:5px;background:#b1d6cf;position:relative;margin-top:8px}
 .rangeScale i{position:absolute;top:-4px;background:#105a58;width:13px;height:13px;border-radius:50%;transform:translateX(-50%);border:2px solid white}
 @media(max-width:650px){#marketHero{padding:10px}#marketHero .heat button{padding:9px}#marketHero .heat button>b{font-size:14px}.heroTools{gap:5px}.recap span+span{padding:0;border:none}.recap{display:grid;font-size:12px}#marketHero .heat strong{font-size:16px}}
+#tabs{display:flex;flex-wrap:nowrap;align-items:center;gap:clamp(10px,1vw,16px);overflow-x:auto;justify-content:space-between;scrollbar-width:thin;scrollbar-color:#64898b #102e39}
+#tabs button{white-space:nowrap;flex:none;font-size:clamp(11px,.91vw,12.5px);padding:10px 0}
+#brand{padding:16px 0 6px}#brand h1{display:flex}
+#fxBox svg{font:12px system-ui;fill:#536977}.fxKeys{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}.fxKeys button{padding:12px;text-align:left;font-size:12px;white-space:normal}.fxKeys strong{display:block;font-size:22px;margin:6px 0}
+#fxPoint{font-size:14px;margin:9px 0;line-height:1.8}#fxSearch{width:min(100%,300px);padding:11px;border:1px solid #bfcecf;border-radius:8px;font-size:14px}.fxAdd{min-width:72px}#fxRows td:nth-child(2),#fxRows th:nth-child(2){text-align:left}#fxRows td small{font-weight:400}
+@media(max-width:1100px){#tabs button{font-size:13px}#tabs{gap:17px}}@media(max-width:560px){.fxKeys{grid-template-columns:1fr 1fr}#fxBox select{max-width:100%}}
 </style>
 <header><div><div id=brand><h1><svg width=35 height=34 viewBox="0 0 35 34"><path stroke="#a9f8c3" stroke-width="6" d="M4 31V20M13 31V10M22 31V15M31 31V2"/></svg>Daddy’s Daily Digital Dash</h1><span id=stamp></span></div><nav id=tabs></nav></div></header>
 <div role="tooltip" id="gloss" hidden></div><main><div id=askbox><form id=ask class=row><input id=query list=suggestions aria-label="Search dashboard" placeholder="Ask about the data… Is credit widening? When is CPI? Dow vs Nasdaq 1Y" autocomplete=off><datalist id=suggestions></datalist><button>Ask the dash ↗</button></form><div id=answer aria-live=polite></div></div>
@@ -274,7 +280,7 @@ const snapshot='2026-12-22',income=new Map(data.DSPI)
 data.CREDITRATIO=data.TOTALSL.filter(([d])=>income.has(d)).map(([d,v])=>[d,v/income.get(d)/10])
 const $=id=>document.getElementById(id),ids=Object.keys(meta),last=a=>a.at(-1),num=n=>n.toLocaleString('en-US',{maximumFractionDigits:2}),val=prettyValue,end=i=>last(data[i]),date=(i,d=end(i)[0])=>annual(i)?'FY '+d.slice(0,4):meta[i][1]=='Crypto'?d+' · 5 PM PST':quarter(i)?d.slice(0,4)+' Q'+Math.ceil(+d.slice(5,7)/3):month(i)?d.slice(0,7):d,cut=(d,m)=>{let t=new Date(d),day=t.getUTCDate();t.setUTCDate(1);t.setUTCMonth(t.getUTCMonth()-m+1);t.setUTCDate(0);t.setUTCDate(Math.min(day,t.getUTCDate()));return t.toISOString().slice(0,10)},bp=i=>meta[i][3]=='%',diff=(i,x,y)=>balance.includes(i)?x-y:bp(i)?(x-y)*100:(x/y-1)*100,sign=x=>(x>0?'+':'')+num(x),move=shift
 let tab='Daily summary',id='SP500',months=12,other='',change=false
-const names=[tab,'US Equities','Rates & FX','Credit & premiums','Commodities','Crypto','Private markets','Economy','Business cycle','Calendar','Fiscal & trade','Futures','International Equities'],groupFor=n=>ids.filter(i=>meta[i][1]==n),group=()=>tab==names[0]?ids:tab=='Business cycle'?cycle.flat():groupFor(tab)
+const names=[tab,'US Equities','Rates & FX','Credit & premiums','Commodities','Crypto','Private markets','Economy','Business cycle','Calendar','Fiscal & trade','Futures','International Equities','Currencies'],groupFor=n=>ids.filter(i=>meta[i][1]==n),group=()=>tab==names[0]?ids:tab=='Business cycle'?cycle.flat():groupFor(tab)
 const now=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York'}).format(new Date()),today=now(),fmtDate=d=>new Date(d+'T12:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}),schedule=[],pad=n=>String(n).padStart(2,'0'),iso=(m,d)=>m==0?'2026-12-'+pad(d):'2027-'+pad(m)+'-'+pad(d)
 let pages={CPI:'https://www.bls.gov/schedule/news_release/cpi.htm',Jobs:'https://www.bls.gov/schedule/news_release/empsit.htm',PPI:'https://www.bls.gov/schedule/news_release/ppi.htm',Fed:'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm'}
 for(let [name,days] of Object.entries({CPI:[10,13,11,10,13,12,10,14,11,14,14,10,10],Jobs:[4,8,5,5,2,7,4,2,6,3,8,5,3],PPI:[15,14,12,12,14,13,11,15,10,10,15,12,15],PCE:[23,28,25,31,29,27,25,29,25,30,28,24,22],GDP:[23,28,25,31,29,27,25,29,25,30,28,24,22],Fed:[9,27,0,17,28,0,9,28,0,15,27,17,0]}))days.forEach((d,m)=>{if(d)schedule.push({name,d:iso(m,d),url:pages[name]||'https://www.bea.gov/news/schedule'+(m?'/next-year':''),period:name=='GDP'?['Third','Advance','Second'][m%3]+' · Q'+((Math.floor((m+2)/3)+2)%4+1):name=='Fed'?'Meeting end':new Date(Date.UTC(2026,10+m,1)).toLocaleDateString('en-US',{month:'short',year:'numeric',timeZone:'UTC'})})})
@@ -362,7 +368,7 @@ function tileInfo(i){
  return {line,col,period,bg,delta,label,level:spread(i)?rate(i):val(i,v),stamp:date(i)+(i==='CSUSHPINSA'?' · monthly':i==='MORTGAGE30US'?' · weekly':'')}
 }
 function marketMap(){
- return '<section id=marketHero><div class="row between"><h2>Daddy’s Daily Digital Dash</h2><div class=heroTools><b>'+fmtDate(snapshot)+'</b><select aria-label="Tile trend period" onchange="tileTerm=this.value;$(\'insight\').innerHTML=marketMap()">'+Object.entries(tileTerms).map(([k,v])=>'<option value="'+k+'" '+(tileTerm===k?'selected':'')+'>'+v+' trend</option>').join('')+'</select><button onclick="saveImage()">Save as PNG ↓</button></div></div><div class=recap>'+recap().map(t=>'<span>'+t+'</span>').join('')+'</div><div class=heat>'+Object.keys(mapLabels).filter(i=>data[i]).map(i=>{
+ return '<section id=marketHero><div class="row between"><h2>How markets traded</h2><div class=heroTools><b>'+fmtDate(snapshot)+'</b><select aria-label="Tile trend period" onchange="tileTerm=this.value;$(\'insight\').innerHTML=marketMap()">'+Object.entries(tileTerms).map(([k,v])=>'<option value="'+k+'" '+(tileTerm===k?'selected':'')+'>'+v+' trend</option>').join('')+'</select><button onclick="saveImage()">Save as PNG ↓</button></div></div><div class=recap>'+recap().map(t=>'<span>'+t+'</span>').join('')+'</div><div class=heat>'+Object.keys(mapLabels).filter(i=>data[i]).map(i=>{
  const {line,col,period,bg,delta,label,level,stamp}=tileInfo(i)
  const spark=line.length>1?'<svg viewBox="0 0 160 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+line.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+col+'" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>':'<small>Insufficient history</small>'
  return '<button data-key="'+i+'" aria-pressed="'+(id===i)+'" onclick="months='+(tradable.includes(i)?-1:month(i)||weekIds.includes(i)?12:1)+';pick(\''+i+'\');$(\'chart\').scrollIntoView({behavior:\'smooth\'})" style="background:linear-gradient('+bg+','+bg+'),white"><b>'+mapLabels[i]+'</b><span>Change: <strong>'+delta+'</strong></span><span>'+label+': <b>'+level+'</b></span><div class=spark><em>'+period+'</em>'+spark+'</div><small>'+stamp+'</small></button>'
@@ -472,8 +478,65 @@ function curves(){
  }
  return (tab==='Futures'&&bars.length?panel('Near contract premium',bars.join(''),'Left of center means the next contract costs more. Right means the near contract costs more. Bars are capped at ±16.67%.'):'')+panel('Energy futures · nearby contracts',rows.length?grid(['Commodity','Quote date','Near','Deferred','Curve','Roll proxy'],rows):'No matched contracts available.','USD quotes from Yahoo Finance. First two matching-date delivery contracts in the sample. F = January, G = February, H = March, J = April. Positive roll proxy means the near contract is more expensive. Near ÷ deferred − 1 assumes an unchanged curve and excludes trading costs. Realized returns depend on subsequent prices. '+ext('https://www.cmegroup.com/education/courses/introduction-to-ferrous-metals/what-is-contango-and-backwardation','Curve guide'))
 }
+const places='USD:US PR GU AS VI MP EC SV PA FM MH PW TL TC VG BQ;EUR:AT BE BG HR CY EE FI FR DE GR IE IT LV LT LU MT NL PT SK SI ES AD MC SM VA ME XK GP MQ RE GF YT AX BL MF PM;GBP:GB IM GG JE;JPY:JP;CNY:CN;CHF:CH LI;AUD:AU KI NR TV CX CC NF;CAD:CA;NZD:NZ CK NU TK PN;HKD:HK;INR:IN;MXN:MX;BRL:BR;ZAR:ZA;KRW:KR;SEK:SE;NOK:NO SJ;DKK:DK FO GL;SGD:SG;TWD:TW;PLN:PL;XAF:CM CF TD CG GQ GA;XOF:BJ BF CI GW ML NE SN TG;XCD:AG AI DM GD KN LC MS VC;XPF:PF NC WF;XCG:CW SX;ILS:IL PS;MAD:MA EH;AED:AE;AFN:AF;ALL:AL;AMD:AM;AOA:AO;ARS:AR;AWG:AW;AZN:AZ;BAM:BA;BBD:BB;BDT:BD;BHD:BH;BIF:BI;BMD:BM;BND:BN;BOB:BO;BSD:BS;BTN:BT;BWP:BW;BYN:BY;BZD:BZ;CDF:CD;CLP:CL;COP:CO;CRC:CR;CUP:CU;CVE:CV;CZK:CZ;DJF:DJ;DOP:DO;DZD:DZ;EGP:EG;ERN:ER;ETB:ET;FJD:FJ;FKP:FK;GEL:GE;GHS:GH;GIP:GI;GMD:GM;GNF:GN;GTQ:GT;GYD:GY;HNL:HN;HTG:HT;HUF:HU;IDR:ID;IQD:IQ;IRR:IR;ISK:IS;JMD:JM;JOD:JO;KES:KE;KGS:KG;KHR:KH;KMF:KM;KPW:KP;KWD:KW;KYD:KY;KZT:KZ;LAK:LA;LBP:LB;LKR:LK;LRD:LR;LSL:LS;LYD:LY;MDL:MD;MGA:MG;MKD:MK;MMK:MM;MNT:MN;MOP:MO;MRU:MR;MUR:MU;MVR:MV;MWK:MW;MYR:MY;MZN:MZ;NAD:NA;NGN:NG;NIO:NI;NPR:NP;OMR:OM;PAB:PA;PEN:PE;PGK:PG;PHP:PH;PKR:PK;PYG:PY;QAR:QA;RON:RO;RSD:RS;RUB:RU;RWF:RW;SAR:SA;SBD:SB;SCR:SC;SDG:SD;SHP:SH;SLE:SL;SOS:SO;SRD:SR;SSP:SS;STN:ST;SYP:SY;SZL:SZ;THB:TH;TJS:TJ;TMT:TM;TND:TN;TOP:TO;TRY:TR;TTD:TT;TZS:TZ;UAH:UA;UGX:UG;UYU:UY;UZS:UZ;VES:VE;VND:VN;VUV:VU;WST:WS;YER:YE;ZMW:ZM;ZWG:ZW'.split(';')
+const fxRegion=new Intl.DisplayNames('en',{type:'region'}),fxName=new Intl.DisplayNames('en',{type:'currency'})
+const fxCountries=Object.fromEntries(places.map(p=>{let [k,r]=p.split(':');return [k,r.split(' ').map(c=>fxRegion.of(c)).join(', ')]}))
+const fxColors=['#008271','#7556bb','#be581d','#2365ad','#bd3763','#687524']
+let fxBase='USD',fxPick=['EUR','JPY','GBP'],fxTerm=12,fxQuery='',fxCache={},fxBusy=false
+const fxNum=v=>v.toLocaleString('en-US',{maximumSignificantDigits:6}),fxPct=z=>(z>0?'+':'')+num(+z.toFixed(2))+'%',fxList=()=>Object.keys(fxCountries).filter(k=>fxCache[k])
+function fxLoad(){
+ if(!feed.fx)return
+ let {codes,rows}=feed.fx
+ fxCache.USD=new Map(rows.map(([d])=>[d,1]))
+ codes.forEach((k,j)=>{if(!fxCountries[k])return
+ let a=rows.filter(p=>p[1][j]>0).map(([d,r])=>[d,r[j]])
+ if(a.length>1)fxCache[k]=new Map(a)})
+}
+function fxSet(k){
+ if(k===fxBase)return
+ if(fxPick.includes(k)){if(fxPick.length>1)fxPick=fxPick.filter(x=>x!==k)}
+ else if(fxPick.length<6)fxPick.push(k)
+ fxRender()
+}
+function fxChart(){
+ let base=fxCache[fxBase],keys=fxPick,ds=[...base.keys()].filter(d=>keys.every(k=>fxCache[k].has(d)))
+ if(ds.length<2)return '<p>These currencies have no overlapping history. Remove a currency or change the benchmark.</p>'
+ let endDay=last(ds),target=fxTerm<0?new Date(Date.parse(endDay)+fxTerm*86400000).toISOString().slice(0,10):cut(endDay,fxTerm)
+ ds=ds.slice(Math.max(0,ds.findLastIndex(d=>d<=target)))
+ let lines=keys.map(k=>{let a=ds.map(d=>base.get(d)/fxCache[k].get(d));return a.map(v=>100*(v/a[0]-1))})
+ let lo=Math.min(...lines.flat(),0),hi=Math.max(...lines.flat(),0),margin=(hi-lo)*.08||.1
+ lo-=margin;hi+=margin
+ let x=j=>80+800*(Date.parse(ds[j])-Date.parse(ds[0]))/(Date.parse(endDay)-Date.parse(ds[0])),y=v=>22+220*(hi-v)/(hi-lo)
+ let svg='<svg style="width:100%;min-width:545px;display:block" viewBox="0 0 910 285" role="img" aria-label="Currency performance against '+fxBase+'">'
+ for(let n=0;n<=4;n++){let v=lo+(hi-lo)*n/4;svg+='<path d="M80 '+y(v)+'H880" stroke="#e0ebea"/><text x="71" y="'+(y(v)+4)+'" text-anchor="end">'+fxPct(v)+'</text>'}
+ svg+='<path d="M80 '+y(0)+'H880" stroke="#8da4ac" stroke-dasharray="4 4"/>'
+ lines.forEach((a,k)=>svg+='<polyline fill="none" stroke="'+fxColors[k]+'" stroke-width="2.3" points="'+a.map((v,j)=>x(j).toFixed(2)+','+y(v).toFixed(2)).join(' ')+'"/><circle cx="880" cy="'+y(last(a))+'" r="4" fill="'+fxColors[k]+'"/>')
+ for(let j of [...new Set([0,.25,.5,.75,1].map(p=>Math.round(p*(ds.length-1))))])svg+='<text x="'+x(j)+'" y="270" text-anchor="'+(j===0?'start':j===ds.length-1?'end':'middle')+'">'+ds[j]+'</text>'
+ svg+='<path id=fxCursor stroke="#61787d" stroke-dasharray="3 3"/></svg>'
+ let label=j=>ds[j]+'　'+keys.map((k,n)=>'<b style="color:'+fxColors[n]+'">'+k+' '+fxPct(lines[n][j])+'</b>').join('　')
+ fxChart.hover=(e)=>{let r=e.currentTarget.querySelector('svg').getBoundingClientRect(),mx=(e.clientX-r.left)*910/r.width,j=e.type==='pointerleave'?ds.length-1:ds.reduce((a,d,n)=>Math.abs(x(n)-mx)<Math.abs(x(a)-mx)?n:a,0)
+ $('fxPoint').innerHTML=label(j);$('fxCursor').setAttribute('d',e.type==='pointerleave'?'':'M'+x(j)+' 22V245')}
+ return '<div class=fxKeys>'+keys.map((k,n)=>'<button style="border-top:3px solid '+fxColors[n]+'" onclick="fxSet(\''+k+'\')" '+(keys.length===1?'disabled':'')+'>'+k+' · '+fxName.of(k)+'<strong style="color:'+fxColors[n]+'">'+fxPct(last(lines[n]))+'</strong>'+fxNum(base.get(endDay)/fxCache[k].get(endDay))+' '+fxBase+' per '+k+(keys.length>1?'　×':'')+'</button>').join('')+'</div><div class=scroller onpointermove="fxChart.hover(event)" onpointerleave="fxChart.hover(event)">'+svg+'</div><div id=fxPoint>'+label(ds.length-1)+'</div><small>'+ds[0]+' → '+endDay+' · '+ds.length+' shared readings. Positive means the currency strengthened against '+fxBase+'.</small>'
+}
+function fxTable(){
+ let out=[],base=fxCache[fxBase]
+ for(let k of Object.keys(fxCountries)){
+ if(![k,fxName.of(k),fxCountries[k],k==='GBP'?'UK':k==='USD'?'USA':''].join(' ').toLowerCase().includes(fxQuery.toLowerCase().trim()))continue
+ let m=fxCache[k],dates=m?[...m.keys()].filter(d=>base.has(d)):[],d=last(dates),rateAt=t=>base.get(t)/m.get(t),active=fxPick.includes(k),blocked=k===fxBase||dates.length<2||(active?fxPick.length===1:fxPick.length===6)
+ out.push(['<button class="fxAdd '+(active?'activeBtn':'')+'" '+(blocked?'disabled':'')+' onclick="fxSet(\''+k+'\')">'+(k===fxBase?'Base':active?'✓':'+')+' '+k+'</button>',fxName.of(k)+'<small style="display:block;max-width:275px;white-space:normal">'+fxCountries[k]+'</small>',d||'Unavailable',d?fxNum(rateAt(d)):'—',...[0,1,3,12].map(n=>{let t=n?dates.findLast(v=>v<=cut(d,n)):dates.at(-2);if(!t)return '—';let z=100*(rateAt(d)/rateAt(t)-1);return '<span class=shade style="background:'+heat(z,n?8:1)+'">'+fxPct(z)+'</span>'})])
+ }
+ $('fxRows').innerHTML=out.length?grid(['Compare','Currency & countries','As of',fxBase+' per unit','Prior Δ','1M','3M','1Y'],out):'No matches. Try a country, currency or three-letter code.'
+}
+function fxRender(){
+ if(!fxCache.USD)fxLoad()
+ if(!fxCache.EUR||!fxCache.JPY||!fxCache.GBP){$('insight').innerHTML=panel('Currencies','Daily rates are pending a refresh. '+ext('https://frankfurter.dev/','Reference rates'));return}
+ let opts=fxList().sort().map(k=>'<option '+(k===fxBase?'selected':'')+' value="'+k+'">'+k+' · '+fxName.of(k)+'</option>').join('')
+ $('insight').innerHTML='<section id=fxBox><div class="row between"><h2>Currency performance</h2><label>Compare against <select onchange="fxBase=this.value;fxPick=fxPick.filter(k=>k!==fxBase);if(!fxPick.length)fxPick=[fxBase===\'USD\'?\'EUR\':\'USD\'];fxRender()">'+opts+'</select></label></div><div class=rangehead>'+[-1,-7,1,3,6,12,36,60].map((n,j)=>'<button class="'+(fxTerm===n?'activeBtn':'')+'" onclick="fxTerm='+n+';fxRender()">'+['1D','1W','1M','3M','6M','1Y','3Y','5Y'][j]+'</button>').join('')+'<button onclick="fxBase=\'USD\';fxPick=[\'EUR\',\'JPY\',\'GBP\'];fxQuery=\'\';fxTerm=12;fxRender()">Reset</button></div>'+fxChart()+'</section><section><div class="row between"><h2>Currency directory</h2><input type=search id=fxSearch aria-label="Find a currency" placeholder="Country, currency or code" oninput="fxQuery=this.value;fxTable()"></div><p class=muted>Select up to six currencies below. Click a selected currency to remove it. Daily reference rates via Frankfurter. Each row uses its latest date.</p><div id=fxRows></div></section>'
+ $('fxSearch').value=fxQuery;fxTable()
+}
+
 function reading(){
- const k=names.indexOf(tab),a=feed['read'+k]||[],docs=[['Market data','https://fred.stlouisfed.org/'],['Earnings Insight',factURL],['Treasury rates','https://home.treasury.gov/resource-center/data-chart-center/interest-rates'],['Corporate spreads','https://fred.stlouisfed.org/series/BAMLC0A0CM'],['Energy outlook','https://www.eia.gov/outlooks/steo/'],['Bitcoin data','https://fred.stlouisfed.org/series/CBBTCUSD'],['Fund statistics','https://www.sec.gov/files/investment/private-funds-statistics-2026-q1.pdf'],['Consumer prices','https://www.bls.gov/news.release/cpi.nr0.htm'],['Leading indicators','https://www.conference-board.org/topics/us-leading-indicators/'],['Release calendar','https://www.bea.gov/news/schedule'],['Fiscal data','https://fiscaldata.treasury.gov/'],['Futures markets','https://www.cmegroup.com/markets/energy.html'],['Global markets','https://finance.yahoo.com/markets/world-indices/']][k]
+ const k=names.indexOf(tab),a=feed['read'+k]||[],docs=[['Market data','https://fred.stlouisfed.org/'],['Earnings Insight',factURL],['Treasury rates','https://home.treasury.gov/resource-center/data-chart-center/interest-rates'],['Corporate spreads','https://fred.stlouisfed.org/series/BAMLC0A0CM'],['Energy outlook','https://www.eia.gov/outlooks/steo/'],['Bitcoin data','https://fred.stlouisfed.org/series/CBBTCUSD'],['Fund statistics','https://www.sec.gov/files/investment/private-funds-statistics-2026-q1.pdf'],['Consumer prices','https://www.bls.gov/news.release/cpi.nr0.htm'],['Leading indicators','https://www.conference-board.org/topics/us-leading-indicators/'],['Release calendar','https://www.bea.gov/news/schedule'],['Fiscal data','https://fiscaldata.treasury.gov/'],['Futures markets','https://www.cmegroup.com/markets/energy.html'],['Global markets','https://finance.yahoo.com/markets/world-indices/'],['Exchange rate sources','https://frankfurter.dev/']][k]
  $('reading').innerHTML='<div class="row between"><h2>Reading · '+tab+'</h2>'+ext(docs[1],docs[0])+'</div><div class=readgrid>'+a.slice(0,4).map(([t,u,d])=>ext(u,'<small>'+esc(d)+'</small>'+esc(t))).join('')+'</div><small>Headlines via Google News · publication dates shown</small>'
 }
 function insights(){
@@ -537,12 +600,18 @@ $('ask').onsubmit=e=>{e.preventDefault();$('answer').innerHTML=answer($('query')
 
 function render(){
 $('stamp').textContent='80/82 FRED feeds refreshed 2026-12-22 · FRED + SEC  /  Latest observation  ·  '+ids.map(i=>end(i)[0]).sort().pop()
-$('tabs').innerHTML=[0,1,12,2,3,4,5,6,7,8,9,10,11].map(k=>'<button class="'+(tab==names[k]?'on':'')+'" onclick="switchTab('+k+')">'+names[k]+'</button>').join('')
+$('tabs').innerHTML=[0,1,12,2,13,3,4,5,6,7,8,9,10,11].map(k=>'<button class="'+(tab==names[k]?'on':'')+'" onclick="switchTab('+k+')">'+(k===2?'Rates':names[k])+'</button>').join('')
+const activeTab=$('tabs').querySelector?.('.on')
+if(activeTab){const nav=$('tabs');if(activeTab.offsetLeft-nav.offsetLeft< nav.scrollLeft||activeTab.offsetLeft-nav.offsetLeft+activeTab.offsetWidth>nav.scrollLeft+nav.clientWidth)nav.scrollLeft=activeTab.offsetLeft-nav.offsetLeft-20}
 $('cal').hidden=tab!='Calendar';$('explore').hidden=tab=='Calendar'
 $('insight').hidden=tab=='Calendar'
 if(tab===names[0])$('explore').prepend($('insight'))
 else $('grid').after($('insight'))
 insights()
+if(tab==='Currencies'){
+ $('grid').hidden=true;$('grid').style.display='none';$('allSeries').hidden=true
+ $('context').innerHTML='';$('cards').innerHTML='';fxRender();return
+}
 $('grid').hidden=tab=='Futures'
 $('grid').style.display=tab=='Futures'?'none':''
 $('allSeries').hidden=tab=='Futures'
@@ -555,7 +624,7 @@ $('cards').innerHTML=list.slice(0,5).map(i=>{let a=data[i].slice(-45).map(x=>x[1
 $('brief').innerHTML=statsPanel(id)
 table();draw()}
 function switchTab(k){sectionIndex=0;tab=names[k];$('filter').selectedIndex=0;basket=tab=='Fiscal & trade'?'Public finances':'Key releases';months=tab=='Fiscal & trade'?60:12
-if(tab=='Calendar'||tab=='Futures'){render();return}pick(tab=='Economy'?'CPIAUCNS':group()[0])}
+if(tab=='Calendar'||tab=='Futures'||tab=='Currencies'){render();return}pick(tab=='Economy'?'CPIAUCNS':group()[0])}
 function cycleSelect(i){$('filter').selectedIndex=0;pick(i);$('chart').scrollIntoView({behavior:'smooth'})}
 function pick(i){id=i;if(annual(i)&&months<12)months=60;other='';render()}
 var sectionIndex=0
@@ -615,5 +684,5 @@ let plot=$('plot');plot.innerHTML=svg+'<path id=cursor stroke="#65858a" stroke-d
 plot.onpointermove=e=>{let px=e.clientX-plot.getBoundingClientRect().left,tip=$('tip');tip.hidden=false;tip.innerHTML=sets.map((a,k)=>{let [t,n]=a.reduce((b,z)=>Math.abs(x(z[0])-px)<Math.abs(x(b[0])-px)?z:b);return meta[series[k]][0]+' · '+date(series[k],t)+' · '+fmt(n)}).join('<br>');tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,px+10))+'px';$('cursor').setAttribute('d','M'+px+' 10v'+h)}
 plot.onpointerleave=()=>{$('tip').hidden=true;$('cursor').removeAttribute('d')}
 $('detail').innerHTML=series.map((i,k)=>'<b style="color:'+colors[k]+'">'+meta[i][0]+'</b> · '+date(i,sets[k][0][0])+' → '+date(i,last(sets[k])[0])+' · '+(relative?fmt(last(sets[k])[1]):formatMove(i,v,sets[k][0][1]))+' · '+source(i)).join('<br>')+'<br>'+meta[id][4]+(other?' Comparison shows change from each starting value, in basis points for rates or percent for prices.':'')+(one?' Previous observation to latest daily reading.':start>requested?' Limited history.':'')}
-$('filter').onchange=()=>{let k=$('filter').selectedIndex;if(tab=='Business cycle'&&k)pick(cycle[k-1][0]);else table()};$('mode').onchange=()=>{change=!!$('mode').selectedIndex;draw()};$('compare').onchange=()=>{other=$('compare').value;draw()};window.onresize=()=>{if(tab=='Calendar')calendar(cm);else if(tab!='Futures')draw()};render()
+$('filter').onchange=()=>{let k=$('filter').selectedIndex;if(tab=='Business cycle'&&k)pick(cycle[k-1][0]);else table()};$('mode').onchange=()=>{change=!!$('mode').selectedIndex;draw()};$('compare').onchange=()=>{other=$('compare').value;draw()};window.onresize=()=>{if(tab=='Calendar')calendar(cm);else if(tab!='Futures'&&tab!='Currencies')draw()};render()
 </script></html>

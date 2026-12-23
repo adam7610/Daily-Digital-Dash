@@ -95,6 +95,7 @@ world='VXUS EFA EEM VGK VPL EWJ EWU EWG EWQ EWC EWA MCHI INDA EWZ EWT EWY EWW'.s
 jobs={'DJIA':'^DJI','NASDAQCOM':'^IXIC','SP500':'^GSPC','CBBTCUSD':'BTC-USD','CBETHUSD':'ETH-USD','CBLTCUSD':'LTC-USD'}
 jobs.update({k:k for k in 'XLC XLY XLP XLE XLF XLV XLI XLK XLB XLRE XLU SPY IWM QQQ EFA EEM TLT HYG GLD AAPL AMZN NVDA META GOOG TSLA MSFT AVGO JPM LLY ORCL AMD NFLX XOM COST WMT BAC V MA JNJ'.split()})
 jobs.update({k:k for k in world})
+jobs['read13']='foreign exchange currencies dollar yen euro'
 jobs['read12']='international equities European Asian emerging stock markets'
 jobs.update({'futWTI':'CL.NYM','futGas':'NG.NYM','futBrent':'BZ.NYM'})
 for n,q in enumerate(['US markets stocks bonds','S&P 500 earnings estimates','Treasury yields dollar','high yield credit spreads','oil copper commodities','bitcoin ethereum prices','private equity real estate','US inflation employment','US economic outlook leading indicators','US economic calendar releases','US fiscal deficit trade','commodity futures curve']):
@@ -102,6 +103,41 @@ for n,q in enumerate(['US markets stocks bonds','S&P 500 earnings estimates','Tr
 with concurrent.futures.ThreadPoolExecutor(5) as pool:
     for k,rows in pool.map(task,jobs.items()):
         if rows: feed[k]=rows
+# Daily reference rates, quoted as units per USD. Retain existing history on outages.
+def refresh_fx():
+    step=datetime.timedelta(days=1)
+    start=today-1850*step
+    prior=feed.get('fx',{})
+    records={d:{k:v for k,v in zip(prior['codes'],row) if v} for d,row in prior.get('rows',[]) if d>=str(start)}
+    intervals=[]
+    while start<=today:
+        finish=min(today,start+89*step)
+        if finish>=today-7*step or sum(str(start)<=d<=str(finish) for d in records)<(finish-start).days*.56:
+            intervals.append((start,finish))
+        start=finish+step
+    def block(pair):
+        a,b=pair
+        for ext in ['.csv','']:
+            try:
+                url=f'https://api.frankfurter.dev/v2/rates{ext}?base=USD&from={a}&to={b}'
+                req=urllib.request.Request(url,headers={'User-Agent':'DailyDigitalDash/1.0'})
+                with urllib.request.urlopen(req,timeout=35) as res:
+                    raw=res.read(8000000).decode('utf-8-sig')
+                rows=csv.DictReader(raw.splitlines()) if ext else json.loads(raw)
+                out=[(r['date'],r['quote'],float(r['rate'])) for r in rows if r['base']=='USD' and str(a)<=r['date']<=str(b) and re.fullmatch('[A-Z]{3}',r['quote']) and 0<float(r['rate'])<1e12]
+                if out:return out
+            except Exception as e: print('FX interval',a,b,str(e)[:90])
+        return []
+    with concurrent.futures.ThreadPoolExecutor(3) as pool:
+        for chunk in pool.map(block,intervals):
+            for d,k,v in chunk:records.setdefault(d,{})[k]=v
+    if not records:return
+    codes=sorted({k for d,row in records.items() if d>=str(today-14*step) for k in row})
+    if len(codes)<20:return
+    feed['fx']={'codes':codes,'rows':[[d,[row.get(k) for k in codes]] for d,row in sorted(records.items())]}
+    print('FX coverage',len(codes),'quotes',len(records),'dates',min(records),max(records))
+try:refresh_fx()
+except Exception as e:print('FX retained',str(e)[:120])
 print('Feed keys',list(feed))
 payload='const feed='+json.dumps(feed,allow_nan=False,separators=(',',':')).replace('<',r'\u003c')+';'
 if marker:html=html[:marker.start()]+payload+html[marker.end():]
