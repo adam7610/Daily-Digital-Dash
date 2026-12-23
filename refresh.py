@@ -46,12 +46,43 @@ def download(url):
         if not url.startswith('https://query1.finance.yahoo.com/'):raise
         alt=urllib.request.Request(url.replace('query1.','query2.'),headers={'User-Agent':'Mozilla/5.0'})
         with urllib.request.urlopen(alt,timeout=12) as res:return res.read(4000000)
+def savevolume(sym,item):
+    assert item['meta']['symbol']==sym
+    info=item['meta']
+    ts=info['regularMarketTime']
+    session=str(stamp(ts).date())
+    assert ts<=time.time()+60
+    series={str(stamp(t).date()):v for t,v in zip(item['timestamp'],item['indicators']['quote'][0]['volume']) if v and v>0 and str(stamp(t).date())<session}
+    prior=sorted(series.items())[-20:]
+    vol=info.get('regularMarketVolume')
+    if not vol or vol<=0 or len(prior)<20:return
+    row=dict(d=session,t=ts,v=vol,mean=sum(v for d,v in prior)/20,last=prior[-1])
+    old=feed.setdefault('volume',{}).get(sym,{})
+    if old.get('t',0)>ts:return
+    feed['volume'][sym]=row
+    try:
+        intr=json.loads(download('https://query1.finance.yahoo.com/v8/finance/chart/'+sym+'?interval=5m&range=1mo'))['chart']['result'][0]
+        assert intr['meta']['symbol']==sym
+        cutoff=min(960,stamp(ts).hour*60+stamp(ts).minute)//5*5
+        days={}
+        for t,v in zip(intr['timestamp'],intr['indicators']['quote'][0]['volume']):
+            dt=stamp(t);minute=dt.hour*60+dt.minute
+            if 570<=minute<cutoff and v is not None and v>=0:days.setdefault(str(dt.date()),{})[minute]=v
+        totals={d:sum(v.values()) for d,v in days.items() if len(v)==(cutoff-570)//5 and sum(v.values())>0}
+        prev=sorted(d for d in totals if d<session)[-20:]
+        if session in totals and len(prev)==20:
+            row.update(pace=totals[session],bench=sum(totals[d] for d in prev)/20,until='%02d:%02d'%divmod(cutoff,60))
+    except Exception:pass
+
 def prices(ticker,intra):
     url='https://query1.finance.yahoo.com/v8/finance/chart/'+urllib.parse.quote(ticker)+'?interval='+('5m&range=5d' if intra else ('1d&range=5y' if ticker in world or ticker in tracked else '1d&range=3mo'))
     item=json.loads(download(url))['chart']['result'][0]
     series=[(t,round(x,4)) for t,x in zip(item['timestamp'],item['indicators']['quote'][0]['close']) if x and x>0 and math.isfinite(x) and t<=time.time()+60]
     if not intra:
         rows={str(stamp(t).date()):x for t,x in series}
+        if ticker in ('SPY','QQQ','IWM'):
+            try:savevolume(ticker,item)
+            except Exception as e:print('Volume retained',ticker,str(e)[:60])
         if ticker in tracked:
             dates=sorted({str(stamp(t).date()) for t in item['timestamp'] if t<=time.time()+60})
             try:
@@ -99,6 +130,24 @@ def curve(key):
     return rows
 marker=re.search(r'^const feed=(.*);$',html,re.M)
 feed=json.loads(marker[1]) if marker else {}
+def releasevalues(k,rows):
+    def fmt(n):
+        v=rows[n][1]
+        if k in ['PCEPI','PCEPILFE','CPIAUCNS','CPILFENS','PPIFIS']:
+            return f'{(v/rows[n-12][1]-1)*100:.1f}% YoY'
+        if k=='GDPC1':return f'{((v/rows[n-1][1])**4-1)*100:.1f}% ann.'
+        if k=='PAYEMS':return f'{(v-rows[n-1][1])*1000:+,.0f} jobs'
+        if k=='UNRATE':return f'{v:.1f}%'
+        if k=='ICSA':return f'{v:,.0f}'
+        return f'{(v/rows[n-1][1]-1)*100:+.1f}% MoM'
+    return fmt(-1),fmt(-2)
+for (k,old),(_,new,ok) in zip(items,results):
+    if not ok or k not in 'PCEPI PCEPILFE CPIAUCNS CPILFENS PPIFIS GDPC1 PAYEMS UNRATE ICSA RSAFS INDPRO HOUST'.split():continue
+    rows=json.loads(new)
+    if len(rows)<15 or rows[-1][0]<=json.loads(old)[-1][0]:continue
+    value,prior=releasevalues(k,rows)
+    feed.setdefault('releases',[]).append(dict(key=k,period=rows[-1][0],day=str(today),value=value,prior=prior))
+    feed['releases']=feed['releases'][-60:]
 def task(pair):
     k,sym=pair
     try:
