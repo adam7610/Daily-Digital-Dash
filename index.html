@@ -113,16 +113,23 @@
 #marketHero .heat>.back{gap:7px}
 #marketHero .heat>.back .tileChoices button:disabled[aria-pressed=true]{opacity:1}
 #marketHero .currentTile{display:flex;align-items:center;justify-content:space-between;gap:3px;flex-wrap:wrap}
-#marketHero .heat>.back button.diagnose{color:#075c56;background:#d9efea;font-size:11px;padding:4px 6px;border-radius:5px}
-#diagnostics{width:min(680px,94vw);max-height:88dvh;border:0;padding:22px;color:#102e39;border-radius:18px;box-shadow:0 12px 65px #102e3944}
-#diagnostics::backdrop{background:#09232fc2}
-#diagnostics h3{margin:20px 0 6px;color:#087267;font-size:15px;letter-spacing:0}
-#diagnostics p{font-size:13px;line-height:1.5;color:#405865}
-#diagnostics table{min-width:410px}
-#diagnostics .metrics{grid-template-columns:1fr 1fr}
-#diagnostics .row{position:sticky;top:-22px;background:white;padding:10px 0;z-index:2}
+#marketHero .heat>.back{height:236px;gap:5px}
+#marketHero .heat>.back .tileHead{min-height:23px;width:100%}
+#marketHero .heat>.back .tileHead .flipTitle{display:flex;align-items:center;justify-content:space-between;width:100%;white-space:nowrap;font-size:clamp(10px,7.2cqw,16px);letter-spacing:-.35px;line-height:23px}
+#marketHero .flipTitle i{font-style:normal;color:#27766e;font-size:13px}
+#marketHero .currentTile{flex-wrap:nowrap;font-size:clamp(9px,6cqw,12px)}
+#marketHero .currentTile b{font-size:clamp(10px,7.65cqw,17px);white-space:nowrap}
+#marketHero .currentTile>b{font-size:clamp(11px,8.5cqw,18px)}
+#marketHero .statFace{overflow:auto;flex:1;min-height:0}
+#marketHero .statFace table{min-width:0;width:100%;font-size:clamp(9px,5.9cqw,12px);color:#112e39;letter-spacing:-.22px}
+#marketHero .statFace :is(td,th){padding:0 1px;height:20px;line-height:1.1;border-color:#16374722;font-size:inherit;letter-spacing:inherit;text-transform:none;white-space:nowrap}
+#marketHero .statFace th{color:#38525b;font-weight:500}
+#marketHero .statFace td{font-weight:700}
+#marketHero .statFace td:nth-child(3){font-size:.93em;color:#41645f}
+#marketHero .statFace tr{cursor:default}
+@media(max-width:390px){#marketHero .heat{grid-template-columns:1fr}}
 </style>
-<dialog id="diagnostics" aria-label="Market diagnostics"></dialog><header><div><div id=brand><h1><svg width=35 height=34 viewBox="0 0 35 34"><path stroke="#a9f8c3" stroke-width="6" d="M4 31V20M13 31V10M22 31V15M31 31V2"/></svg>Daddy’s Daily Digital Dash</h1><div style="text-align:right;font-size:12px;color:#bdd7da"><span id=stamp></span><div style="margin-top:4px"><span role="status" id=syncStatus></span> <button id=checkNow style="background:#214753;color:#bcffde;padding:4px 9px;border:1px solid #49717c;border-radius:6px;font-size:12px" title="Check for the newest published market snapshot">↻ Refresh</button></div></div></div><nav id=tabs></nav></div></header>
+<header><div><div id=brand><h1><svg width=35 height=34 viewBox="0 0 35 34"><path stroke="#a9f8c3" stroke-width="6" d="M4 31V20M13 31V10M22 31V15M31 31V2"/></svg>Daddy’s Daily Digital Dash</h1><div style="text-align:right;font-size:12px;color:#bdd7da"><span id=stamp></span><div style="margin-top:4px"><span role="status" id=syncStatus></span> <button id=checkNow style="background:#214753;color:#bcffde;padding:4px 9px;border:1px solid #49717c;border-radius:6px;font-size:12px" title="Check for the newest published market snapshot">↻ Refresh</button></div></div></div><nav id=tabs></nav></div></header>
 <div role="tooltip" id="gloss" hidden></div><main><div id=askbox><form id=ask class=row><input id=query list=suggestions aria-label="Search dashboard" placeholder="Ask about the data… Is credit widening? When is CPI? Dow vs Nasdaq 1Y" autocomplete=off><datalist id=suggestions></datalist><button>Ask the dash ↗</button></form><div id=answer aria-live=polite></div></div>
 
 <section id=cal hidden></section><div id=quick></div><div id=policy></div><form hidden id=stockBar onsubmit="event.preventDefault();findStock(false)"><label for=lookup><b>Stock search</b></label><input id=lookup list=stockList autocomplete=off placeholder="Company or ticker · e.g. AAPL"><datalist id=stockList></datalist><button>Chart</button><button type=button onclick="findStock(true)">+ Compare</button><small id=stockMsg></small></form><div id=outside></div><div id=explore><div id=insight></div>
@@ -497,42 +504,46 @@ function diagBody(i){
  const m=a.length>=k?avgOf(a.slice(-k).map(p=>p[1])):null
  return [k+' '+unit,m==null?'—':lev(m),m==null?'—':formatMove(i,v,m)]
  })
- const detail=meta[i][4]||''
- let out='<h2>'+esc(mapLabels[i])+' · '+lev(v)+'</h2><p>'+esc(date(i))+' '+when(i)+' · '+source(i)+'</p>'+
- tiles([['52-week percentile',Math.round(pct)+'%','Share of readings at or below this level'],['RSI · 14',rsi(a),'Momentum over 14 '+unit],['Volatility',vol===null?'—':num(vol)+(bp(i)?' bp':'%'),'Standard deviation of changes over '+n+' '+unit],...(slow||i==='SP500'?[]:[['S&P 500 correlation',corr,'Changes over '+Math.max(0,pairs.length-1)+' shared intervals']])])+
- '<h3>Moving averages</h3>'+grid(['Period','Average','Current vs. average'],rows)
- if(fund){
- const hist=feed.fundPE?.[fund]||[],latest=last(hist)
- out+='<h3>Earnings multiples · '+fund+(fund===i?'':' ETF proxy')+'</h3>'
- if(latest){
- const mult=x=>x?num(x)+'×':'—'
- out+=grid(['P/E','Latest','20 days','50 days','200 days'],[1,2].map(k=>[k===1?'Trailing':'Forward',mult(latest[k]),...[20,50,200].map(w=>{
- const obs=hist.slice(-w).map(p=>p[k]).filter(Number.isFinite)
- if(obs.length<w)return obs.length+' / '+w
- const m=avgOf(obs)
- return mult(m)+'<br><small>'+sign((latest[k]/m-1)*100)+'% vs. avg</small>'
- })]))+'<p>Forward vs. trailing P/E · '+(latest[1]&&latest[2]?sign(100*(latest[2]/latest[1]-1))+'%':'—')+'</p>'
- }
- out+='<p>'+ext('https://stockanalysis.com/etf/'+fund.toLowerCase()+'/','Stock Analysis · '+fund)+' · '+(latest?'Observed '+latest[0]:'Awaiting data')+'. Counts show daily readings collected until each average is ready. The percentage compares the latest multiple with its own average.</p>'
- }
+ const stats=[['52W percentile',Math.round(pct)+'%'],['RSI · 14',rsi(a)],['Volatility · '+n,vol===null?'—':num(vol)+(bp(i)?' bp':'%')]]
+ if(!slow&&i!=='SP500')stats.push(['S&P correlation',corr])
+ const suffix=month(i)?'M':slow?'W':'D'
+ rows.forEach((r,j)=>stats.push([windows[j]+suffix+' average',r[1],r[2]]))
  if(/^DGS/.test(i)){
- const years=+i.slice(3),dur=v?(1-(1+v/200)**(-2*years))/(v/100):years
- out+='<h3>Rate sensitivity</h3><p>At this yield, an illustrative par bond has '+num(dur)+' years of modified duration. A 0.25 percentage point rise in its yield would reduce its price by about '+num(dur*.25)+'%. A Fed move can affect Treasury yields differently.</p>'
+ const y=+i.slice(3),dur=v?(1-(1+v/200)**(-2*y))/(v/100):y
+ stats.push(['Mod. duration',num(dur)+' yr'],['+25 bp impact',num(-dur*.25)+'%'])
  }
- return out+'<h3>What to watch</h3><p>'+esc(detail)+'</p><p>Statistics use the latest series reading, including partial sessions where available. Annual percentile uses available history.</p>'
+ const hist=feed.fundPE?.[fund]||[],latest=last(hist)
+ if(fund&&latest){
+ for(const k of [1,2]){
+ const name=k===1?'Trailing':'Forward'
+ if(!latest[k])continue
+ stats.push([name+' P/E · '+fund,num(latest[k])+'×'])
+ for(const w of [20,50,200]){
+ const obs=hist.slice(-w).map(p=>p[k]).filter(Number.isFinite)
+ if(obs.length!==w)continue
+ const mean=avgOf(obs)
+ stats.push([(k===1?'TTM':'Fwd')+' P/E '+w+'D avg',num(mean)+'×',sign((latest[k]/mean-1)*100)+'%'])
+ }
+ }
+ }
+ return '<div class="statFace"><table aria-label="'+esc(mapLabels[i])+' statistics"><tbody>'+stats.map(([key,value,gap])=>'<tr><th scope="row">'+(key.includes('P/E ·')?ext('https://stockanalysis.com/etf/'+fund.toLowerCase()+'/',key):key)+'</th><td '+(gap?'':'colspan="2"')+'>'+esc(value)+'</td>'+(gap?'<td title="Latest vs. average">'+esc(gap)+'</td>':'')+'</tr>').join('')+'</tbody></table></div>'
 }
-function diagnostics(i){
- const el=$('diagnostics')
- el.innerHTML='<div class="row between"><b>MARKET DIAGNOSTICS</b><button onclick="this.closest(\'dialog\').close()">Close ×</button></div>'+diagBody(i)
- el.showModal();el.scrollTop=0
+const turned=new Set()
+function flipMarket(i){
+ const el=$('tile-'+i)
+ if(turned.has(i))turned.delete(i);else turned.add(i)
+ el.outerHTML=tileCard(i)
+ const card=$('tile-'+i)
+ card.querySelector('.flipTitle').focus({preventScroll:true})
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)card.animate?.([{transform:'perspective(550px) rotateY(75deg)'},{transform:'perspective(550px) rotateY(0)'}],{duration:200,easing:'ease-out'})
 }
-
 function tileCard(i){
  const view=tileWindows[i]||tileTerm,t=tileInfo(i,view)
- const name=esc(mapLabels[i])
- return `<div class="back" role="group" aria-label="${name} chart" style="background:linear-gradient(${t.col}0c,${t.col}0c),white;box-shadow:${id===i?'0 0 0 2px #53dfc0':'none'}">
- <div class=tileHead><button data-key="${i}" onclick="spotlight('${i}')" title="Open full chart">${name}</button><b style="color:${t.col}">${esc(t.move)}</b></div>
- <div class=currentTile><div>${t.label}: <b>${t.level}</b></div><button class=diagnose aria-label="Diagnostics for ${name}" onclick="diagnostics('${i}')">Stats ↗</button></div>
+ const name=esc(mapLabels[i]),reverse=turned.has(i)
+ const head=`<div class="back" id="tile-${i}" role="group" aria-label="${name}" style="background:linear-gradient(${t.col}0c,${t.col}0c),white;box-shadow:${id===i?'0 0 0 2px #53dfc0':'none'}">
+ <div class=tileHead><button class=flipTitle data-key="${i}" onclick="flipMarket('${i}')" aria-label="Show ${reverse?'chart':'statistics'} for ${name}" title="Show ${reverse?'chart':'statistics'}">${name}<i aria-hidden="true">↻</i></button></div>`
+ if(reverse)return head+diagBody(i)+'</div>'
+ return head+`<div class=currentTile><div>${t.label}: <b>${t.level}</b></div><b style="color:${t.col}">${esc(t.move)}</b></div>
  <button class=tilePlot onclick="spotlight('${i}')" aria-label="Open ${name} full chart">${t.b?tileLine(t):month(i)?'Monthly data · Select 1M or longer':'Weekly data · Select 1W or longer'}</button>
  <div class=tileDates>${t.b?'Low '+num(t.lo)+' · High '+num(t.hi):'Latest change: '+esc(t.delta)}</div>
  <div class=tileChoices>${Object.keys(tileTerms).map(h=>`<button aria-pressed="${h===view}" ${periodBase(i,h)?'':'disabled'} onclick="spotlight('${i}','${h}')">${h}</button>`).join('')}</div></div>`
@@ -564,9 +575,9 @@ function saveImage(){
  Object.keys(mapLabels).filter(i=>data[i]).forEach((i,k)=>{
  const {line,col,period,move,label,level,b,lo,hi,delta}=tileInfo(i,tileWindows[i]||tileTerm),x=18+(k%6)*195,y=136+Math.floor(k/6)*186
  box(x,y,188,179,'white');box(x,y,188,179,col+'0c')
- txt(mapLabels[i],x+7,y+21,14,'#112e39',111)
- c.textAlign='right';txt(move,x+181,y+21,15,col,59);c.textAlign='left'
- txt(label+': '+level,x+8,y+47,15)
+ txt(mapLabels[i],x+7,y+21,14,'#112e39',174)
+ c.textAlign='right';txt(move,x+181,y+47,15,col,60);c.textAlign='left'
+ txt(label+': '+level,x+8,y+47,14,'#112e39',108)
  c.strokeStyle=col;c.lineWidth=1.8;c.beginPath()
  line.forEach(([u,v],j)=>j?c.lineTo(x+8+u*1.07,y+56+v*2.1):c.moveTo(x+8+u*1.07,y+56+v*2.1));c.stroke()
  if(!b)txt(month(i)?'Monthly data':'Weekly data',x+8,y+93,13)
