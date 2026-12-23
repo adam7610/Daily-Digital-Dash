@@ -14,7 +14,8 @@ def update(item):
             assert next(reader)[1]==key
             rows=[[d,float(v)] for d,v in reader if v not in ('','.') and datetime.date.fromisoformat(d)<=today]
             assert len(rows)>=min(len(old)*.85,55) and rows[-1][0]>=old[-1][0]
-            return key,json.dumps(rows,separators=(',',':'),allow_nan=False),True
+            merged=dict(old);merged.update(rows)
+            return key,json.dumps(sorted(merged.items()),separators=(',',':'),allow_nan=False),True
     except Exception as err:
         print(key,'kept saved observations',err)
         return key,raw,False
@@ -29,7 +30,7 @@ if not any(ok for _,_,ok in results): print('::warning::All FRED feeds retained'
 for key,raw,ok in results:
     if not ok: print('::warning::Saved observations retained for '+key)
 msg=str(sum(ok for _,_,ok in results))+'/'+str(len(items))+' FRED feeds refreshed '+str(today)+' · '
-html=re.sub(r"\.textContent='[^']*FRED [ +]*SEC  /  Latest observation", ".textContent='"+msg+"FRED + SEC  /  Latest observation",html)
+if any(ok for _,_,ok in results):html=re.sub(r"\.textContent='[^']*FRED [ +]*SEC  /  Latest observation", ".textContent='"+msg+"FRED + SEC  /  Latest observation",html)
 if any(ok for _,_,ok in results):
     html=re.sub(r"const snapshot='[0-9-]+'","const snapshot='"+str(today)+"'",html)
 import urllib.parse, time, math, zoneinfo, xml.etree.ElementTree as ET, email.utils
@@ -39,13 +40,34 @@ def stamp(ts):
     return datetime.datetime.fromtimestamp(ts,east)
 def download(url):
     req=urllib.request.Request(url,headers={'User-Agent':'DailyDigitalDash/1.0 (public market briefing)','Accept':'*/*'})
-    with urllib.request.urlopen(req,timeout=10) as res:return res.read(4000000)
+    try:
+        with urllib.request.urlopen(req,timeout=12) as res:return res.read(4000000)
+    except Exception:
+        if not url.startswith('https://query1.finance.yahoo.com/'):raise
+        alt=urllib.request.Request(url.replace('query1.','query2.'),headers={'User-Agent':'Mozilla/5.0'})
+        with urllib.request.urlopen(alt,timeout=12) as res:return res.read(4000000)
 def prices(ticker,intra):
-    url='https://query1.finance.yahoo.com/v8/finance/chart/'+urllib.parse.quote(ticker)+'?interval='+('5m&range=5d' if intra else ('1d&range=5y' if ticker in world else '1d&range=3mo'))
+    url='https://query1.finance.yahoo.com/v8/finance/chart/'+urllib.parse.quote(ticker)+'?interval='+('5m&range=5d' if intra else ('1d&range=5y' if ticker in world or ticker in tracked else '1d&range=3mo'))
     item=json.loads(download(url))['chart']['result'][0]
     series=[(t,round(x,4)) for t,x in zip(item['timestamp'],item['indicators']['quote'][0]['close']) if x and x>0 and math.isfinite(x) and t<=time.time()+60]
     if not intra:
-        return [[str(stamp(t).date()),x] for t,x in series]
+        rows={str(stamp(t).date()):x for t,x in series}
+        if ticker in tracked:
+            dates=sorted({str(stamp(t).date()) for t in item['timestamp'] if t<=time.time()+60})
+            try:
+                fast=json.loads(download('https://query1.finance.yahoo.com/v8/finance/chart/'+ticker+'?interval=5m&range=1d'))['chart']['result'][0]
+                info=fast['meta']
+                ts=info['regularMarketTime']; session=str(stamp(ts).date())
+                assert info['symbol']==ticker and ts<=time.time()+60 and session>=max(rows)
+                prior=max(d for d in dates if d<session)
+                if info.get('previousClose') and info['previousClose']>0:rows[prior]=info['previousClose']
+                assert 0<info['regularMarketPrice']<1e8
+                rows[session]=info['regularMarketPrice']
+                quotes[ticker]=ts
+                bars=[[t,x] for t,x in zip(fast['timestamp'],fast['indicators']['quote'][0]['close']) if x and x>0 and str(stamp(t).date())==session and t<=time.time()+60]
+                if len(bars)>1:barsBySymbol[ticker]=bars
+            except Exception as err:print('Quote fallback',ticker,str(err)[:80])
+        return sorted(rows.items())
     if ticker.startswith('^'):
         day=max(stamp(t).date() for t,x in series)
         return [[t,x] for t,x in series if stamp(t).date()==day and '09:30'<=stamp(t).strftime('%H:%M')<='16:00']
@@ -95,6 +117,9 @@ world='VXUS EFA EEM VGK VPL EWJ EWU EWG EWQ EWC EWA MCHI INDA EWZ EWT EWY EWW'.s
 jobs={'DJIA':'^DJI','NASDAQCOM':'^IXIC','SP500':'^GSPC','CBBTCUSD':'BTC-USD','CBETHUSD':'ETH-USD','CBLTCUSD':'LTC-USD'}
 jobs.update({k:k for k in 'XLC XLY XLP XLE XLF XLV XLI XLK XLB XLRE XLU SPY IWM QQQ EFA EEM TLT HYG GLD AAPL AMZN NVDA META GOOG TSLA MSFT AVGO JPM LLY ORCL AMD NFLX XOM COST WMT BAC V MA JNJ'.split()})
 jobs.update({k:k for k in world})
+tracked={k for k,sym in jobs.items() if k==sym}
+quotes={};barsBySymbol={}
+jobs['read14']='Federal Reserve monetary policy FOMC rates'
 jobs['read13']='foreign exchange currencies dollar yen euro'
 jobs['read12']='international equities European Asian emerging stock markets'
 jobs.update({'futWTI':'CL.NYM','futGas':'NG.NYM','futBrent':'BZ.NYM'})
@@ -102,7 +127,31 @@ for n,q in enumerate(['US markets stocks bonds','S&P 500 earnings estimates','Tr
     jobs['read'+str(n)]=q
 with concurrent.futures.ThreadPoolExecutor(5) as pool:
     for k,rows in pool.map(task,jobs.items()):
-        if rows: feed[k]=rows
+        if not rows:continue
+        if k in tracked:
+            old=feed.get(k,[])
+            if old and rows[-1][0]<old[-1][0]:continue
+            t=quotes.get(k)
+            if t and t<feed.get('asof',{}).get(k,0):continue
+            if not t and rows[-1][0]==str(today) and now.hour<16:rows=[p for p in rows if p[0]!=str(today)]
+            merged=dict(old);merged.update(rows)
+            feed[k]=sorted(merged.items())
+            if t:feed.setdefault('asof',{})[k]=t
+            if k in barsBySymbol:feed.setdefault('bars',{})[k]=barsBySymbol[k]
+        elif k in ('SP500','NASDAQCOM','DJIA','CBBTCUSD','CBETHUSD','CBLTCUSD'):
+            if not feed.get(k) or rows[-1][0]>=feed[k][-1][0]:feed[k]=rows
+        else:feed[k]=rows
+try:
+    days=json.loads(re.search(r'Fed:(\[[0-9,]+\])',html)[1])
+    meetings=[datetime.date(2027 if m else 2026,m or 12,d) for m,d in enumerate(days) if d]
+    meeting=next(d for d in meetings if d>today or (d==today and now.hour<14))
+    month=(meeting.replace(day=28)+datetime.timedelta(days=5)).replace(day=1)
+    if not any(d.replace(day=1)==month for d in meetings) and month.year<=2027:
+        sym='ZQ'+'FGHJKMNQUVXZ'[month.month-1]+str(month.year%100)+'.CBT'
+        info=json.loads(download('https://query1.finance.yahoo.com/v8/finance/chart/'+sym+'?interval=1d&range=1mo'))['chart']['result'][0]['meta']
+        assert info['symbol']==sym and 75<info['regularMarketPrice']<=100 and info['regularMarketTime']<=time.time()+60
+        feed['fedFuture']=dict(sym=sym,price=info['regularMarketPrice'],t=info['regularMarketTime'],meeting=str(meeting))
+except Exception as err:print('::warning::Fed futures unavailable',str(err)[:90])
 # Daily reference rates, quoted as units per USD. Retain existing history on outages.
 def refresh_fx():
     step=datetime.timedelta(days=1)
