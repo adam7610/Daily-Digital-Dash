@@ -192,6 +192,8 @@ payload='const feed='+json.dumps(feed,allow_nan=False,separators=(',',':')).repl
 if marker:html=html[:marker.start()]+payload+html[marker.end():]
 else:html=html.replace('const data={',payload+'\nconst data={',1)
 
+if html!=page.read_text():
+    html=re.sub(r'name="dash-build" content="[0-9]+"',f'name="dash-build" content="{int(time.time())}"',html)
 tmp=page.with_suffix('.tmp')
 tmp.write_text(html)
 os.replace(tmp,page)
