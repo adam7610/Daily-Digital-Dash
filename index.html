@@ -58,10 +58,10 @@
 .rangeScale{margin:15px 4px 20px;font-size:12px}.rangeScale>div:last-child{height:5px;border-radius:5px;background:#b1d6cf;position:relative;margin-top:8px}
 .rangeScale i{position:absolute;top:-4px;background:#105a58;width:13px;height:13px;border-radius:50%;transform:translateX(-50%);border:2px solid white}
 @media(max-width:650px){#marketHero{padding:10px}#marketHero .heat button{padding:9px}#marketHero .heat button>b{font-size:14px}.heroTools{gap:5px}.recap span+span{padding:0;border:none}.recap{display:grid;font-size:12px}#marketHero .heat strong{font-size:16px}}
-#tabs{display:flex;flex-wrap:nowrap;align-items:center;gap:clamp(10px,1vw,16px);overflow-x:auto;justify-content:space-between;scrollbar-width:thin;scrollbar-color:#64898b #102e39}
-#tabs button{white-space:nowrap;flex:none;font-size:clamp(11px,.91vw,12.5px);padding:10px 0}
+#tabs{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;overflow-x:auto;justify-content:space-between;scrollbar-width:thin;scrollbar-color:#64898b #102e39}
+#tabs button{white-space:nowrap;flex:none;font-size:clamp(11px,.91vw,12.25px);padding:10px 0}
 #brand{padding:16px 0 6px}#brand h1{display:flex}
-#fxBox svg{font:12px system-ui;fill:#536977}.fxKeys{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}.fxKeys button{padding:12px;text-align:left;font-size:12px;white-space:normal}.fxKeys strong{display:block;font-size:22px;margin:6px 0}
+#fxBox select{max-width:100%}#fxBox svg{font:12px system-ui;fill:#536977}.fxKeys{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}.fxKeys button{padding:12px;text-align:left;font-size:12px;white-space:normal}.fxKeys strong{display:block;font-size:22px;margin:6px 0}
 #fxPoint{font-size:14px;margin:9px 0;line-height:1.8}#fxSearch{width:min(100%,300px);padding:11px;border:1px solid #bfcecf;border-radius:8px;font-size:14px}.fxAdd{min-width:72px}#fxRows td:nth-child(2),#fxRows th:nth-child(2){text-align:left}#fxRows td small{font-weight:400}
 @media(max-width:1100px){#tabs button{font-size:13px}#tabs{gap:17px}}@media(max-width:560px){.fxKeys{grid-template-columns:1fr 1fr}#fxBox select{max-width:100%}}
 </style>
@@ -488,7 +488,7 @@ function fxLoad(){
  if(!feed.fx)return
  let {codes,rows}=feed.fx
  fxCache.USD=new Map(rows.map(([d])=>[d,1]))
- codes.forEach((k,j)=>{if(!fxCountries[k])return
+ codes.forEach((k,j)=>{if(!fxCountries[k]||k==='USD')return
  let a=rows.filter(p=>p[1][j]>0).map(([d,r])=>[d,r[j]])
  if(a.length>1)fxCache[k]=new Map(a)})
 }
@@ -531,7 +531,7 @@ function fxRender(){
  if(!fxCache.USD)fxLoad()
  if(!fxCache.EUR||!fxCache.JPY||!fxCache.GBP){$('insight').innerHTML=panel('Currencies','Daily rates are pending a refresh. '+ext('https://frankfurter.dev/','Reference rates'));return}
  let opts=fxList().sort().map(k=>'<option '+(k===fxBase?'selected':'')+' value="'+k+'">'+k+' · '+fxName.of(k)+'</option>').join('')
- $('insight').innerHTML='<section id=fxBox><div class="row between"><h2>Currency performance</h2><label>Compare against <select onchange="fxBase=this.value;fxPick=fxPick.filter(k=>k!==fxBase);if(!fxPick.length)fxPick=[fxBase===\'USD\'?\'EUR\':\'USD\'];fxRender()">'+opts+'</select></label></div><div class=rangehead>'+[-1,-7,1,3,6,12,36,60].map((n,j)=>'<button class="'+(fxTerm===n?'activeBtn':'')+'" onclick="fxTerm='+n+';fxRender()">'+['1D','1W','1M','3M','6M','1Y','3Y','5Y'][j]+'</button>').join('')+'<button onclick="fxBase=\'USD\';fxPick=[\'EUR\',\'JPY\',\'GBP\'];fxQuery=\'\';fxTerm=12;fxRender()">Reset</button></div>'+fxChart()+'</section><section><div class="row between"><h2>Currency directory</h2><input type=search id=fxSearch aria-label="Find a currency" placeholder="Country, currency or code" oninput="fxQuery=this.value;fxTable()"></div><p class=muted>Select up to six currencies below. Click a selected currency to remove it. Daily reference rates via Frankfurter. Each row uses its latest date.</p><div id=fxRows></div></section>'
+ $('insight').innerHTML='<section id=fxBox><div class="row between"><h2>Currency performance</h2><select aria-label="Add currency" onchange="if(this.value)fxSet(this.value)" '+(fxPick.length>=6?'disabled':'')+'><option value="">+ Add currency ('+fxPick.length+'/6)</option>'+fxList().filter(k=>k!==fxBase&&!fxPick.includes(k)).sort().map(k=>'<option value="'+k+'">'+k+' · '+fxName.of(k)+'</option>').join('')+'</select><label>Compare against <select onchange="fxBase=this.value;fxPick=fxPick.filter(k=>k!==fxBase);if(!fxPick.length)fxPick=[fxBase===\'USD\'?\'EUR\':\'USD\'];fxRender()">'+opts+'</select></label></div><div class=rangehead>'+[-1,-7,1,3,6,12,36,60].map((n,j)=>'<button class="'+(fxTerm===n?'activeBtn':'')+'" onclick="fxTerm='+n+';fxRender()">'+['1D','1W','1M','3M','6M','1Y','3Y','5Y'][j]+'</button>').join('')+'<button onclick="fxBase=\'USD\';fxPick=[\'EUR\',\'JPY\',\'GBP\'];fxQuery=\'\';fxTerm=12;fxRender()">Reset</button></div>'+fxChart()+'</section><section><div class="row between"><h2>Currency directory</h2><input type=search id=fxSearch aria-label="Find a currency" placeholder="Country, currency or code" oninput="fxQuery=this.value;fxTable()"></div><p class=muted>Select up to six currencies below. Click a selected currency to remove it. Daily reference rates via Frankfurter. Each row uses its latest date.</p><div id=fxRows></div></section>'
  $('fxSearch').value=fxQuery;fxTable()
 }
 
