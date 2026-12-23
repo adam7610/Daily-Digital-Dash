@@ -104,6 +104,14 @@
 @media(max-width:850px){#marketHero .heat{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:630px){#marketHero .heat{grid-template-columns:repeat(2,minmax(0,1fr))}.tileHead b{font-size:13px}#marketHero .heat .tileFront{padding:7px}}
 @media(max-width:350px){#marketHero .heat{grid-template-columns:1fr}}
+#marketHero .heat>.back .tilePlot{width:100%;height:62px;font-size:12px;color:#49636b;text-align:center}
+#marketHero .heat>.back .tilePlot svg{display:block}
+#marketHero .heat>.back .tileHead button{overflow-wrap:anywhere}
+#marketHero .heat>.back .tileHead b{font-size:clamp(12px,9cqw,18px)}
+#marketHero .currentTile{font-size:12px;color:#48636b}
+#marketHero .currentTile b{color:#102e39;font-size:16px}
+#marketHero .heat>.back{gap:7px}
+#marketHero .heat>.back .tileChoices button:disabled[aria-pressed=true]{opacity:1}
 </style>
 <header><div><div id=brand><h1><svg width=35 height=34 viewBox="0 0 35 34"><path stroke="#a9f8c3" stroke-width="6" d="M4 31V20M13 31V10M22 31V15M31 31V2"/></svg>Daddy’s Daily Digital Dash</h1><div style="text-align:right;font-size:12px;color:#bdd7da"><span id=stamp></span><div style="margin-top:4px"><span role="status" id=syncStatus></span> <button id=checkNow style="background:#214753;color:#bcffde;padding:4px 9px;border:1px solid #49717c;border-radius:6px;font-size:12px" title="Check for the newest published market snapshot">↻ Refresh</button></div></div></div><nav id=tabs></nav></div></header>
 <div role="tooltip" id="gloss" hidden></div><main><div id=askbox><form id=ask class=row><input id=query list=suggestions aria-label="Search dashboard" placeholder="Ask about the data… Is credit widening? When is CPI? Dow vs Nasdaq 1Y" autocomplete=off><datalist id=suggestions></datalist><button>Ask the dash ↗</button></form><div id=answer aria-live=polite></div></div>
@@ -395,7 +403,7 @@ function tone(i,m=0){
 const drill=i=>'<button data-key="'+i+'" onclick="openDetail(\''+i+'\')">'+meta[i][0]+' ↗</button>'
 function openDetail(i){if(!group().includes(i))tab=meta[i][1];$('filter').selectedIndex=0;months=annual(i)?60:12;pick(i);$('chart').scrollIntoView({behavior:'smooth'})}
 const mapLabels={SP500:'S&P 500',NASDAQCOM:'Nasdaq Composite',DJIA:'Dow Jones',IWM:'US small caps',VIXCLS:'VIX',DTWEXBGS:'US dollar',VXUS:'Global ex-US · VXUS',VGK:'Europe · VGK',EWJ:'Japan · EWJ',EEM:'Emerging markets · EEM',MCHI:'China · MCHI',INDA:'India · INDA',DGS2:'2Y Treasury',DGS10:'10Y Treasury',DGS30:'30Y Treasury',BAMLC0A0CM:'IG spread',BAMLC0A4CBBB:'BBB spread',BAMLH0A0HYM2:'High yield spread',GLD:'Gold · GLD',DCOILWTICO:'WTI oil',CSUSHPINSA:'US home prices',MORTGAGE30US:'30Y mortgage',CBBTCUSD:'Bitcoin',CBETHUSD:'Ethereum'}
-let tileTerm='1M'
+let tileTerm='1D',tileWindows={}
 const tileTerms={'1D':'1 day','1W':'1 week','1M':'1 month','1Q':'1 quarter','1Y':'1 year','5Y':'5 years'}
 const horizons=['1D','1W','1M','1Q','1Y']
 function shortStamp(i){
@@ -408,10 +416,14 @@ function shortStamp(i){
 }
 function recap(){
  const say=i=>{
+  if(meta[i][1]==='Crypto'){
+   const t=tileInfo(i,'1D'),n=parseFloat(t.move)
+   return n?(n>0?'rose ':'fell ')+t.move.replace(/^[+−-]/,''):'was flat'
+  }
   const p=periodMove(i,'1D'),z=diff(i,end(i)[1],data[i].at(-2)[1])
   return !z?'was flat':(z>0?'rose ':'fell ')+p.replace(/^[+−-]/,'')
  }
- const dated=i=>end(i)[0]===snapshot?'':' ('+shortStamp(i).split(' ')[0]+')'
+ const dated=i=>meta[i][1]==='Crypto'&&barsFor(i)?.length>1?' over 24 hours':end(i)[0]===snapshot?'':' ('+shortStamp(i).split(' ')[0]+')'
  const us=['SP500','DJIA','NASDAQCOM'].sort((a,b)=>diff(b,end(b)[1],data[b].at(-2)[1])-diff(a,end(a)[1],data[a].at(-2)[1]))
  const breadth=us.every(k=>direction(k)==='higher')?'All three US indexes gained, led by the '+mapLabels[us[0]]+' ('+raw(us[0])+')':us.every(k=>direction(k)==='lower')?'All three US indexes fell, with the '+mapLabels[us[2]]+' down the most ('+raw(us[2])+')':'US stocks were mixed'
  const spreadMove=direction('BAMLH0A0HYM2')
@@ -432,30 +444,36 @@ function periodMove(i,h){
  return b?formatMove(i,end(i)[1],b[1]):'—'
 }
 function tileInfo(i,h=tileTerm){
- const [d,v]=end(i),b=periodBase(i,h)
+ let [d,v]=end(i),b=periodBase(i,h)
  let points=b?data[i].slice(data[i].indexOf(b)):[]
  if(b&&h==='1D'&&tradable.includes(i)&&barsFor(i)?.length>1&&dateET(last(barsFor(i))[0])===d&&meta[i][1]!=='Crypto')points=[b,...barsFor(i),[d,v]]
+ if(meta[i][1]==='Crypto'&&barsFor(i)?.length>1&&dateET(last(barsFor(i))[0])>=d){
+  const bars=barsFor(i)
+  v=last(bars)[1]
+  if(h==='1D'){points=bars;b=bars[0]}else if(b)points.push([dateET(last(bars)[0]),v])
+ }
  const values=points.map(p=>p[1]),lo=Math.min(...values),hi=Math.max(...values)
  const line=values.map((p,k)=>[2+156*k/Math.max(1,values.length-1),hi===lo?15:27-24*(p-lo)/(hi-lo)])
  const col=hi===lo?'#56717a':last(values)<values[0]?'#b03952':'#007565'
  const delta=formatMove(i,v,data[i].at(-2)[1]),bg=['DTWEXBGS','DCOILWTICO'].includes(i)?heat(parseFloat(delta),2):tone(i)
  const label=spread(i)?'Spread':i.startsWith('DGS')?'Yield':i=='MORTGAGE30US'?'Rate':meta[i][3]=='$'?'Price':'Level'
- return {line,col,period:h,bg,delta,label,level:spread(i)?rate(i):val(i,v),stamp:shortStamp(i),b,lo,hi}
+ return {move:b?formatMove(i,v,b[1]):'—',line,col,period:h,bg,delta,label,level:spread(i)?rate(i):val(i,v),stamp:shortStamp(i),b,lo,hi}
 }
 function tileLine(t){
  return t.line.length>1?'<svg viewBox="0 0 160 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+t.line.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+t.col+'" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>':'<small>No reading for this period</small>'
 }
 function tileCard(i){
- const t=tileInfo(i),name=esc(mapLabels[i])
- if(expandedTile===i)return tileBack(i)
- return `<button class="tileFront" aria-label="Chart ${name}" aria-pressed="${id===i}" onclick="spotlight('${i}')" style="background:linear-gradient(${t.bg},${t.bg}),white">
- <div class="tileHead"><b data-key="${i}">${name}</b><time>${t.stamp}</time></div>
- <span>Change: <strong>${esc(t.delta)}</strong></span><span>${t.label}: <b>${t.level}</b></span>
- <div class=spark><em>${t.period}</em>${tileLine(t)}</div>
- <div class=returns role=table aria-label="Trailing changes"><div role=row>${horizons.map(h=>'<div role=columnheader>'+h+'</div>').join('')}</div><div role=row>${horizons.map(h=>'<div role=cell>'+esc(periodMove(i,h))+'</div>').join('')}</div></div></button>`
+ const view=tileWindows[i]||tileTerm,t=tileInfo(i,view)
+ const name=esc(mapLabels[i])
+ return `<div class="back" role="group" aria-label="${name} chart" style="background:linear-gradient(${t.col}0c,${t.col}0c),white;box-shadow:${id===i?'0 0 0 2px #53dfc0':'none'}">
+ <div class=tileHead><button data-key="${i}" onclick="spotlight('${i}')" title="Open full chart">${name}</button><b style="color:${t.col}">${esc(t.move)}</b></div>
+ <div class=currentTile>${t.label}: <b>${t.level}</b></div>
+ <button class=tilePlot onclick="spotlight('${i}')" aria-label="Open ${name} full chart">${t.b?tileLine(t):month(i)?'Monthly data · Select 1M or longer':'Weekly data · Select 1W or longer'}</button>
+ <div class=tileDates>${t.b?'Low '+num(t.lo)+' · High '+num(t.hi):'Latest change: '+esc(t.delta)}</div>
+ <div class=tileChoices>${Object.keys(tileTerms).map(h=>`<button aria-pressed="${h===view}" ${periodBase(i,h)?'':'disabled'} onclick="spotlight('${i}','${h}')">${h}</button>`).join('')}</div></div>`
 }
 function marketMap(){
- return '<section id=marketHero><div class="row between"><h2>How markets traded</h2><div class=heroTools><b>'+fmtDate(snapshot)+'</b><select aria-label="Tile trend period" onchange="tileTerm=this.value;expandedTile=\'\';$(\'insight\').innerHTML=marketMap()">'+Object.entries(tileTerms).map(([k,v])=>'<option value="'+k+'" '+(tileTerm===k?'selected':'')+'>'+v+' trend</option>').join('')+'</select><button onclick="saveImage()">Save as PNG ↓</button></div></div><p class=recap>'+esc(recap().join(' '))+'</p><div class=heat>'+Object.keys(mapLabels).filter(i=>data[i]).map(tileCard).join('')+'</div></section>'
+ return '<section id=marketHero><div class="row between"><h2>How markets traded</h2><div class=heroTools><b>'+fmtDate(snapshot)+'</b><select aria-label="Tile trend period" onchange="tileTerm=this.value;tileWindows={};expandedTile=\'\';$(\'insight\').innerHTML=marketMap()">'+Object.entries(tileTerms).map(([k,v])=>'<option value="'+k+'" '+(tileTerm===k?'selected':'')+'>'+v+' trend</option>').join('')+'</select><button onclick="saveImage()">Save as PNG ↓</button></div></div><p class=recap>'+esc(recap().join(' '))+'</p><div class=heat>'+Object.keys(mapLabels).filter(i=>data[i]).map(tileCard).join('')+'</div></section>'
 }
 
 function statsPanel(i){
@@ -476,19 +494,20 @@ function saveImage(){
  const txt=(t,x,y,size,color='#132f3b',w=175)=>{c.font='600 '+size+'px system-ui';c.fillStyle=color;c.fillText(t,x,y,w)}
  box(0,0,1200,930,'#102e39')
  txt('Daddy’s Daily Digital Dash',20,36,25,'white',680)
- txt(fmtDate(snapshot)+'  /  '+tileTerm+' trend',940,34,15,'#aef3d5',235)
+ txt(fmtDate(snapshot),940,34,15,'#aef3d5',235)
  recap().forEach((r,j)=>txt(r,20,60+j*19,14,'#d1ebed',1160))
  Object.keys(mapLabels).filter(i=>data[i]).forEach((i,k)=>{
- const {line,col,period,bg,delta,label,level,stamp}=tileInfo(i),x=18+(k%6)*195,y=136+Math.floor(k/6)*186
- box(x,y,188,179,'white');box(x,y,188,179,bg)
- txt(mapLabels[i],x+7,y+20,13,'#112e39',stamp.length>6?102:135)
- c.textAlign='right';txt(stamp,x+181,y+20,10,'#435960',stamp.length>6?70:34);c.textAlign='left'
- txt('Change: '+delta,x+8,y+47,17);txt(label+': '+level,x+8,y+69,14)
- txt(period,x+8,y+101,11);c.strokeStyle=col;c.lineWidth=1.8;c.beginPath()
- line.forEach(([u,v],j)=>j?c.lineTo(x+34+u*.9,y+84+v):c.moveTo(x+34+u*.9,y+84+v));c.stroke()
- box(x+7,y+121,174,1,'#b9cece')
+ const {line,col,period,move,label,level,b,lo,hi,delta}=tileInfo(i,tileWindows[i]||tileTerm),x=18+(k%6)*195,y=136+Math.floor(k/6)*186
+ box(x,y,188,179,'white');box(x,y,188,179,col+'0c')
+ txt(mapLabels[i],x+7,y+21,14,'#112e39',111)
+ c.textAlign='right';txt(move,x+181,y+21,15,col,59);c.textAlign='left'
+ txt(label+': '+level,x+8,y+47,15)
+ c.strokeStyle=col;c.lineWidth=1.8;c.beginPath()
+ line.forEach(([u,v],j)=>j?c.lineTo(x+8+u*1.07,y+56+v*2.1):c.moveTo(x+8+u*1.07,y+56+v*2.1));c.stroke()
+ if(!b)txt(month(i)?'Monthly data':'Weekly data',x+8,y+93,13)
+ txt(b?'Low '+num(lo)+' · High '+num(hi):'Latest change: '+delta,x+8,y+135,11,'#435960',172)
  c.textAlign='center'
- horizons.forEach((h,j)=>{txt(h,x+22+j*36,y+141,10,'#49626d',34);txt(periodMove(i,h),x+22+j*36,y+161,10,'#14303a',34)})
+ Object.keys(tileTerms).forEach((h,j)=>{box(x+7+j*29,y+146,26,24,h===period?'#10434a':'#e5f1ef');txt(h,x+20+j*29,y+162,11,h===period?'white':'#14303a',24)})
  c.textAlign='left'
  })
  txt('Key Upcoming Economic Reports',20,910,16,'#aff0ce',300)
@@ -827,23 +846,13 @@ function fedDesk(){
  panel('Median Fed projections · Dec 9, 2026',grid(['Percent','2026','2027','2028','2029','Long run'],[['Fed funds',4.1,4.6,4.1,3.6,3.4],['Real GDP growth',2.9,2.5,2.2,2.3,2.2],['Unemployment',4.1,4.2,4.2,4.2,4.2],['PCE inflation',3.7,2.4,2.2,2,2],['Core PCE',3.3,2.7,2.3,2,null]].map(([k,...a])=>[k,...a.map(v=>v==null?'—':v.toFixed(1)+'%')])),'Participants’ projections · Year-end policy midpoint, Q4 unemployment and Q4-over-Q4 growth and inflation. '+ext(home+'monetarypolicy/files/fomcprojtabl20261209.pdf','Fed projections'))+
  panel('Dec 9, 2026 vote · 12–0 to raise rates by 25 bp','<p>The committee raised the target to 4.00–4.25%. All seven governors supported the increase.</p><details><summary>See how each governor voted</summary>'+grid(['Governor','Vote'],['Kevin Warsh · Chair','Philip Jefferson · Vice Chair','Michelle Bowman · Supervision','Michael Barr','Lisa Cook','Jerome Powell','Christopher Waller'].map(n=>[n,'Raise 25 bp']))+'</details>',ext(home+'newsevents/pressreleases/monetary20261209a.htm','FOMC statement')+' · '+ext(home+'aboutthefed/boardmeetings/20261208closed.htm','Board record')+' · '+ext(home+'monetarypolicy/fomc.htm','Committee roster'))
 }
-let tileView='1M'
 function spotlight(i,h){
- expandedTile=h?i:expandedTile===i?'':i
- tileView=h||(periodBase(i,tileTerm)?tileTerm:'1Y')
- months=({'1D':-1,'1W':-7,'1M':1,'1Q':3,'1Y':12,'5Y':60})[tileView]
+ if(h)tileWindows[i]=h
+ const view=tileWindows[i]||tileTerm
+ months=periodBase(i,view)?({'1D':-1,'1W':-7,'1M':1,'1Q':3,'1Y':12,'5Y':60})[view]:12
  pick(i)
+ if(!h)$('chart').scrollIntoView({behavior:'smooth',block:'nearest'})
 }
-function tileBack(i){
- const t=tileInfo(i,tileView)
- return `<div class="back" aria-label="${esc(mapLabels[i])} chart">
- <div class=tileHead><button onclick="spotlight('${i}')" title="Return to tile">‹ ${esc(mapLabels[i])}</button><b style="color:${t.col}">${esc(periodMove(i,tileView))}</b></div>
- <div class=tileDates>${t.b?t.b[0]+' → '+end(i)[0]:''}</div>
- ${tileLine(t)}
- <div class=tileDates>Low ${num(t.lo)} · High ${num(t.hi)}</div>
- <div class=tileChoices>${Object.keys(tileTerms).map(h=>`<button aria-pressed="${h===tileView}" ${periodBase(i,h)?'':'disabled'} onclick="spotlight('${i}','${h}')">${h}</button>`).join('')}</div></div>`
-}
-
 $('stockList').innerHTML=stockKeys.map(k=>'<option value="'+k+'">'+esc(tickers[k])+'</option>').join('')
 function render(){
  const desk=names.indexOf(tab)
