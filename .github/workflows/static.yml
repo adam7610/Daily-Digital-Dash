@@ -8,6 +8,8 @@ on:
       timezone: America/New_York
     - cron: '3,13,23,33,43,53 8-16 * * 1-5'
       timezone: America/New_York
+    - cron: '17,47 17-20 * * 1-5'
+      timezone: America/New_York
 permissions:
   contents: write
   pages: write
