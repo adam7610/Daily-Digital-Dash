@@ -41,7 +41,7 @@ def download(url):
     req=urllib.request.Request(url,headers={'User-Agent':'DailyDigitalDash/1.0 (public market briefing)','Accept':'*/*'})
     with urllib.request.urlopen(req,timeout=10) as res:return res.read(4000000)
 def prices(ticker,intra):
-    url='https://query1.finance.yahoo.com/v8/finance/chart/'+urllib.parse.quote(ticker)+'?interval='+('5m&range=5d' if intra else '1d&range=3mo')
+    url='https://query1.finance.yahoo.com/v8/finance/chart/'+urllib.parse.quote(ticker)+'?interval='+('5m&range=5d' if intra else ('1d&range=5y' if ticker in world else '1d&range=3mo'))
     item=json.loads(download(url))['chart']['result'][0]
     series=[(t,round(x,4)) for t,x in zip(item['timestamp'],item['indicators']['quote'][0]['close']) if x and x>0 and math.isfinite(x) and t<=time.time()+60]
     if not intra:
@@ -91,8 +91,11 @@ def task(pair):
     except Exception as e:
         print('Unavailable:',k,str(e)[:90])
         return k,None
+world='VXUS EFA EEM VGK VPL EWJ EWU EWG EWQ EWC EWA MCHI INDA EWZ EWT EWY EWW'.split()
 jobs={'DJIA':'^DJI','NASDAQCOM':'^IXIC','SP500':'^GSPC','CBBTCUSD':'BTC-USD','CBETHUSD':'ETH-USD','CBLTCUSD':'LTC-USD'}
 jobs.update({k:k for k in 'XLC XLY XLP XLE XLF XLV XLI XLK XLB XLRE XLU SPY IWM QQQ EFA EEM TLT HYG GLD AAPL AMZN NVDA META GOOG TSLA MSFT AVGO JPM LLY ORCL AMD NFLX XOM COST WMT BAC V MA JNJ'.split()})
+jobs.update({k:k for k in world})
+jobs['read12']='international equities European Asian emerging stock markets'
 jobs.update({'futWTI':'CL.NYM','futGas':'NG.NYM','futBrent':'BZ.NYM'})
 for n,q in enumerate(['US markets stocks bonds','S&P 500 earnings estimates','Treasury yields dollar','high yield credit spreads','oil copper commodities','bitcoin ethereum prices','private equity real estate','US inflation employment','US economic outlook leading indicators','US economic calendar releases','US fiscal deficit trade','commodity futures curve']):
     jobs['read'+str(n)]=q
