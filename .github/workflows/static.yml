@@ -22,12 +22,10 @@ jobs:
       - name: Prepare site
         run: mkdir -p public && cp index.html public/index.html
       - name: Refresh FRED series
-        if: github.event_name != 'push'
         run: python3 refresh.py
       - name: Verify script
         run: node -e "new Function(require('fs').readFileSync('public/index.html','utf8').split('<script>')[1].split('</script>')[0])"
       - name: Save updated observations
-        if: github.event_name != 'push'
         run: |
           cp public/index.html index.html
           git config user.name 'github-actions[bot]'
