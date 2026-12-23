@@ -27,13 +27,44 @@
 .heat{grid-auto-rows:1fr;gap:7px}.heat button{display:grid;grid-template-rows:1fr auto auto auto;align-items:start;line-height:1.25;font-size:14px;font-weight:600}.heat button small{font-weight:400;font-size:12px;overflow-wrap:anywhere}.heat button small:last-child{font-size:11px;color:#49636b}
 #categories{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}#categories button{padding:7px 11px;font-size:13px}#categories button[aria-pressed=true]{background:#123742;color:white}
 @media(max-width:1050px){.heat{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:750px){.heat{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.heat{grid-template-columns:repeat(2,minmax(0,1fr))}#reports b{width:100%}}
+body:has(#marketHero) #brand h1{display:none}
+body:has(#marketHero) #brand{padding:7px 0 0}
+#marketHero{background:#102e39;color:white;padding:18px;border:0;border-radius:14px}
+#insight #marketHero h2{font-size:clamp(20px,2vw,27px);margin:0;color:white;letter-spacing:-.7px}
+.heroTools,.recap{display:flex;align-items:center;flex-wrap:wrap;gap:10px;color:#adf6ca;font-size:13px}
+.heroTools select,.heroTools button{font-size:12px;padding:8px 10px;border:1px solid #45636b;background:#1b424c;color:white;border-radius:7px}
+.heroTools button{background:#b9f6da;color:#103540;font-weight:700}
+.recap{margin:12px 0 16px;color:#d6edef;font-size:14px;font-weight:500;gap:6px 16px}
+.recap span+span{border-left:1px solid #4e7078;padding-left:14px}
+#marketHero .heat{margin:0;gap:8px}
+#marketHero .heat button{padding:11px 12px;border:0;grid-template-rows:1fr auto auto auto auto;gap:4px;color:#112e39;font-variant-numeric:tabular-nums}
+#marketHero .heat button:hover,#marketHero .heat button[aria-pressed=true]{outline:2px solid #53dfc0;outline-offset:1px}
+#marketHero .heat button>b{font-size:15px;letter-spacing:-.3px}
+#marketHero .heat span{display:flex;align-items:baseline;justify-content:space-between;gap:3px;flex-wrap:wrap;font-size:12px;color:#415961;font-weight:500}
+#marketHero .heat span b{font-size:14px;color:#152f39}
+#marketHero .heat strong{font-size:18px;color:#102e39;margin:0}
+.spark{display:flex;gap:7px;align-items:center;height:32px}
+.spark svg{width:100%;min-width:0;height:28px}.spark em{font:600 10px system-ui;color:#436068}
+#reports .calLink{order:2;background:#b9f6da;color:#102e39;font-weight:bold}
+#brief{padding:17px}
+.latestStat{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin:10px 0;gap:4px}
+.latestStat strong{font-size:22px}.statScroll{overflow:auto}
+#brief table{width:100%;font-variant-numeric:tabular-nums}
+#brief td,#brief th{font-size:12px;padding:8px 3px;text-align:right;white-space:nowrap}
+#brief td:first-child,#brief th:first-child{text-align:left;font-weight:700}
+#brief td small{display:block;font-size:10px;font-weight:400}
+#brief .chg{display:inline-block;padding:5px 6px;border-radius:5px}
+#brief p{font-size:13px;line-height:1.45}
+.rangeScale{margin:15px 4px 20px;font-size:12px}.rangeScale>div:last-child{height:5px;border-radius:5px;background:#b1d6cf;position:relative;margin-top:8px}
+.rangeScale i{position:absolute;top:-4px;background:#105a58;width:13px;height:13px;border-radius:50%;transform:translateX(-50%);border:2px solid white}
+@media(max-width:650px){#marketHero{padding:10px}#marketHero .heat button{padding:9px}#marketHero .heat button>b{font-size:14px}.heroTools{gap:5px}.recap span+span{padding:0;border:none}.recap{display:grid;font-size:12px}#marketHero .heat strong{font-size:16px}}
 </style>
 <header><div><div id=brand><h1><svg width=35 height=34 viewBox="0 0 35 34"><path stroke="#a9f8c3" stroke-width="6" d="M4 31V20M13 31V10M22 31V15M31 31V2"/></svg>Daddy’s Daily Digital Dash</h1><span id=stamp></span></div><nav id=tabs></nav></div></header>
 <div role="tooltip" id="gloss" hidden></div><main><div id=askbox><form id=ask class=row><input id=query list=suggestions aria-label="Search dashboard" placeholder="Ask about the data… Is credit widening? When is CPI? Dow vs Nasdaq 1Y" autocomplete=off><datalist id=suggestions></datalist><button>Ask the dash ↗</button></form><div id=answer aria-live=polite></div></div>
 
 <section id=cal hidden></section><div id=explore><div id=insight></div>
 <div id=cards></div><div id=grid><section id=chart><div class="row between"><h2 id=title tabindex=0></h2><select id=compare aria-label="Compare series"></select></div><div class=row id=stats></div><div class="row between"><div class=row id=ranges></div><select id=mode hidden><option>Level</option><option>Relative</option></select></div><div id=plot></div><div id=detail class=muted></div></section><article id=brief></article></div>
-<div id=reports hidden></div><div id=context></div><div id=summary><div class="row between"><h2>Daily briefing</h2><div class=row><label for="trendWindow" style="font-weight:600">Trend period</label><select id="trendWindow" onchange="sheet()"><option value="1D">1 day</option><option value="1W">1 week</option><option value="1M">1 month</option><option value="1Q">1 quarter</option><option value="1Y">1 year</option><option value="5Y">5 years</option></select><button onclick="saveImage()">Save as PNG ↓</button></div></div><div id=briefSheet><canvas id=sheet width=2160 height=1310 aria-label="Daily market briefing. Select a metric to chart it."></canvas><div id=hotspots></div></div></div>
+<div id=reports hidden></div><div id=context></div><canvas hidden id=exportHeat width=2400 height=1580></canvas>
 <section id=allSeries><div class="row between"><h2>Market & economic indicators</h2><select id=filter aria-label="Filter by timing"><option>All indicators</option><option>Leading</option><option>Current</option><option>Lagging</option></select></div><div id=categories></div><p class=muted>Select a row to chart it. Changes use the last available observation on or before each lookback date.</p><div style="overflow:auto"><table><thead><tr><th>Indicator</th><th>Timing</th><th>As of</th><th>Latest</th><th id=prior>Prior level</th><th>Prior Δ</th><th>1M</th><th>3M</th><th>1Y</th><th>1Y range</th></tr></thead><tbody id=rows></tbody></table></div></section>
 </div><section id=reading></section><footer>December 22 US equity closes from <a href="https://apnews.com/article/81b7338f9b46570a9ce82b7cd2427304">Associated Press</a>. Question search uses local matching and calculations only. Snapshot dates vary by source. Monthly economic data usually appear in a later month. Quarterly data use the first day of the quarter as a chart label. SEC Form PF Table 2.3 covers Q1 2024 through Q1 2026. Other sources · Federal Reserve Bank of St. Louis, FRED. Select the source link below each chart for definitions and original providers. Dates indicate observations, not publication dates. Monthly dates represent the full month. Data may be revised. Timing labels describe typical business-cycle relationships and can vary by cycle. Heat colors reflect a risk-asset and bondholder perspective. Unscored indicators remain white. Intraday prices are periodic snapshots from Yahoo Finance and Coinbase. 100 basis points (bp) = 1 percentage point. Market indexes exclude dividends. Comparisons show relative changes in levels, not investment returns.</footer></main>
 <script>
@@ -310,13 +341,64 @@ function tone(i,m=0){
 const drill=i=>'<button data-key="'+i+'" onclick="openDetail(\''+i+'\')">'+meta[i][0]+' ↗</button>'
 function openDetail(i){if(!group().includes(i))tab=meta[i][1];$('filter').selectedIndex=0;months=annual(i)?60:12;pick(i);$('chart').scrollIntoView({behavior:'smooth'})}
 const mapLabels={SP500:'S&P 500',NASDAQCOM:'Nasdaq Composite',DJIA:'Dow Jones',IWM:'US small caps',VIXCLS:'VIX',DTWEXBGS:'US dollar',VXUS:'Global ex-US',VGK:'Europe',EWJ:'Japan',EEM:'Emerging markets',MCHI:'China',INDA:'India',DGS2:'2Y Treasury',DGS10:'10Y Treasury',DGS30:'30Y Treasury',BAMLC0A0CM:'IG spread',BAMLC0A4CBBB:'BBB spread',BAMLH0A0HYM2:'High yield spread',GLD:'Gold · GLD',DCOILWTICO:'WTI oil',CSUSHPINSA:'US home prices',MORTGAGE30US:'30Y mortgage',CBBTCUSD:'Bitcoin',CBETHUSD:'Ethereum'}
+let tileTerm='1M'
+const tileTerms={'1D':'1 day','1W':'1 week','1M':'1 month','1Q':'1 quarter','1Y':'1 year','5Y':'5 years'}
+function recap(){
+ const a=['SP500','DJIA','NASDAQCOM'],up=a.filter(i=>end(i)[1]>data[i].at(-2)[1]).length
+ return [a.every(i=>end(i)[1]<data[i].at(-2)[1])?'All 3 stock indexes fell':up+' of 3 stock indexes rose','10Y yield '+direction('DGS10'),'High yield spreads '+direction('BAMLH0A0HYM2'),'Bitcoin '+raw('CBBTCUSD')+' as of '+date('CBBTCUSD')]
+}
+function tileInfo(i){
+ const [d,v]=end(i),m=({'1M':1,'1Q':3,'1Y':12,'5Y':60})[tileTerm],short=tileTerm==='1D'
+ const target=m?cut(d,m):new Date(Date.parse(d)-(short?1:7)*86400000).toISOString().slice(0,10)
+ let idx=data[i].findLastIndex(p=>p[0]<=target),points=data[i].slice(Math.max(idx,0)),period=tileTerm
+ if(short&&tradable.includes(i)&&feed[i]?.length>1)points=feed[i]
+ else if(!m&&(month(i)||short&&weekIds.includes(i)))points=[]
+ else if(idx<0)period='Available'
+ const values=points.map(p=>p[1]),lo=Math.min(...values),hi=Math.max(...values)
+ let line=values.map((p,k)=>[2+156*k/Math.max(1,values.length-1),hi===lo?15:27-24*(p-lo)/(hi-lo)])
+ const col=hi===lo?'#56717a':last(values)<values[0]?'#b03952':'#007565'
+ let delta=raw(i),bg=['DTWEXBGS','DCOILWTICO'].includes(i)?heat(parseFloat(delta),2):tone(i)
+ const label=spread(i)?'Spread':i.startsWith('DGS')?'Yield':i=='MORTGAGE30US'?'Rate':meta[i][3]=='$'?'Price':'Level'
+ return {line,col,period,bg,delta,label,level:spread(i)?rate(i):val(i,v),stamp:date(i)+(i==='CSUSHPINSA'?' · monthly':i==='MORTGAGE30US'?' · weekly':'')}
+}
 function marketMap(){
- const keys=Object.keys(mapLabels).filter(i=>data[i])
- return panel('How markets traded','<div class=heat>'+keys.map(i=>{
- let v=spread(i)?rate(i):val(i,end(i)[1]),d=date(i),delta=raw(i)
- let bg=['DTWEXBGS','DCOILWTICO'].includes(i)?heat(parseFloat(delta),2):tone(i)
- return '<button data-key="'+i+'" onclick="months='+(tradable.includes(i)?-1:month(i)||weekIds.includes(i)?12:1)+';pick(\''+i+'\');$(\'chart\').scrollIntoView({behavior:\'smooth\'})" style="background:'+bg+'"><span>'+mapLabels[i]+'</span><strong>'+delta+'</strong><small>'+v+'</small><small>'+d+(i==='CSUSHPINSA'?' · monthly':i==='MORTGAGE30US'?' · weekly':'')+'</small></button>'
- }).join('')+'</div>','Change since the previous reading. Green means higher prices or a stronger dollar, lower yields, narrower spreads or lower volatility. Red means the reverse. White is near flat. International stocks and gold use US-listed ETFs.')
+ return '<section id=marketHero><div class="row between"><h2>Daddy’s Daily Digital Dash</h2><div class=heroTools><b>'+fmtDate(snapshot)+'</b><select aria-label="Tile trend period" onchange="tileTerm=this.value;$(\'insight\').innerHTML=marketMap()">'+Object.entries(tileTerms).map(([k,v])=>'<option value="'+k+'" '+(tileTerm===k?'selected':'')+'>'+v+' trend</option>').join('')+'</select><button onclick="saveImage()">Save as PNG ↓</button></div></div><div class=recap>'+recap().map(t=>'<span>'+t+'</span>').join('')+'</div><div class=heat>'+Object.keys(mapLabels).filter(i=>data[i]).map(i=>{
+ const {line,col,period,bg,delta,label,level,stamp}=tileInfo(i)
+ const spark=line.length>1?'<svg viewBox="0 0 160 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+line.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+col+'" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg>':'<small>Insufficient history</small>'
+ return '<button data-key="'+i+'" aria-pressed="'+(id===i)+'" onclick="months='+(tradable.includes(i)?-1:month(i)||weekIds.includes(i)?12:1)+';pick(\''+i+'\');$(\'chart\').scrollIntoView({behavior:\'smooth\'})" style="background:linear-gradient('+bg+','+bg+'),white"><b>'+mapLabels[i]+'</b><span>Change: <strong>'+delta+'</strong></span><span>'+label+': <b>'+level+'</b></span><div class=spark><em>'+period+'</em>'+spark+'</div><small>'+stamp+'</small></button>'
+ }).join('')+'</div></section>'
+}
+function statsPanel(i){
+ const [d,v]=end(i),fmt=n=>spread(i)?num(n*100)+' bp':val(i,n)
+ const a=data[i].filter(p=>p[0]>=cut(d,12)).map(p=>p[1]),l=Math.min(...a),h=Math.max(...a)
+ const periods=annual(i)?[12,36,60]:quarter(i)?[3,6,12,36]:month(i)?[1,3,6,12]:[0,1,3,6,12]
+ const rows=periods.map(m=>{
+ const b=comparison(i,m)
+ if(!b)return ''
+ return '<tr><td>'+(m?m>=12?m/12+'Y':m+'M':'Prior')+'<small>'+date(i,b[0])+'</small></td><td>'+fmt(b[1])+'</td><td><b class=chg style="background:linear-gradient('+tone(i,m)+','+tone(i,m)+'),white">'+raw(i,m)+'</b></td></tr>'
+ }).join('')
+ return '<h3>Selected indicator</h3><h2>'+meta[i][0]+'</h2><div class=latestStat><strong>'+fmt(v)+'</strong> <small>As of '+date(i)+'</small></div><div class=statScroll><table><thead><tr><th>Period</th><th>Then</th><th>Change</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+(h>l?'<div class=rangeScale><div class="row between"><b>'+fmt(l)+'</b><small>'+(data[i][0][0]>cut(d,12)?'Available':'1Y')+' range</small><b>'+fmt(h)+'</b></div><div><i style="left:'+100*(v-l)/(h-l)+'%"></i></div></div>':'')+'<p>'+meta[i][4]+'</p>'+source(i)
+}
+function saveImage(){
+ const c=$('exportHeat').getContext('2d')
+ c.setTransform(2,0,0,2,0,0)
+ const box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)}
+ const txt=(t,x,y,size,color='#132f3b',w=175)=>{c.font='600 '+size+'px system-ui';c.fillStyle=color;c.fillText(t,x,y,w)}
+ box(0,0,1200,790,'#102e39')
+ txt('Daddy’s Daily Digital Dash',20,36,25,'white',680)
+ txt(fmtDate(snapshot)+'  /  '+tileTerm+' trend',940,34,15,'#aef3d5',235)
+ txt(recap().join('    ·    '),20,68,16,'#d1ebed',1160)
+ Object.keys(mapLabels).filter(i=>data[i]).forEach((i,k)=>{
+ let {line,col,period,bg,delta,label,level,stamp}=tileInfo(i),x=18+(k%6)*195,y=90+Math.floor(k/6)*161
+ box(x,y,188,154,'white');box(x,y,188,154,bg)
+ txt(mapLabels[i],x+10,y+23,16);txt('Change: '+delta,x+10,y+50,17);txt(label+': '+level,x+10,y+73,14)
+ txt(period,x+10,y+107,11);c.strokeStyle=col;c.lineWidth=1.8;c.beginPath()
+ line.forEach(([u,v],j)=>j?c.lineTo(x+42+u*.83,y+88+v):c.moveTo(x+42+u*.83,y+88+v));c.stroke()
+ txt(stamp,x+10,y+140,12,'#466270')
+ })
+ txt('Key Upcoming Economic Reports',20,764,16,'#aff0ce',300)
+ txt(Array.from($('reports').querySelectorAll('button:not(.calLink)')).map(b=>b.textContent).join('     ·     '),330,764,16,'white',845)
+ const a=document.createElement('a');a.href=$('exportHeat').toDataURL();a.download='Market-brief-'+snapshot+'-'+tileTerm+'.png';a.click()
 }
 const baskets={'Key releases':'CPIAUCNS CPILFENS PCEPILFE GDPC1 PAYEMS UNRATE ICSA RSAFS','Labor':'PAYEMS UNRATE ICSA AWHMAN UEMPMEAN JTSJOL','Prices':'CPIAUCNS CPILFENS PCEPILFE CUSR0000SAS PPIFIS','Activity':'GDPC1 INDPRO TCU HOUST PERMIT RSAFS AMTMNO W875RX1','Public finances':'GFDEGDQ188S FYFSD FYFSGDA188S FYONGDA188S FYFRGDA188S GCE GOVGDP','Trade':'CAGDP IEABC BOPGSTB BOPGEXP BOPGIMP'}
 let basket='Key releases'
@@ -408,64 +490,9 @@ if(tab=='Credit & premiums')html='<b>Required compensation · latest vs prior / 
 if(tab=='Economy')html='Inflation rates compare the same month a year ago. CPI release · '+evt('CPI')+'. The publication date differs from the month measured.';;if(tab=='Crypto')html='Coinbase · USD · Crypto trades around the clock. FRED records a snapshot at 5 p.m. PST each day, including weekends.'
 $('context').innerHTML=html
 }
-const setsHome=[['US STOCKS','SP500','DJIA','NASDAQCOM','VIXCLS'],['TREASURIES','DGS2','DGS10','DGS30','T10Y2Y'],['RISK PREMIUMS','BAMLC0A0CM','BAMLC0A4CBBB','BAMLH0A0HYM2','THREEFYTP10'],['ECONOMY','CPIAUCNS','CPILFENS','UNRATE','ICSA'],['COMMODITIES & FX','DCOILWTICO','PCOPPUSDM','PALLFNFINDEXM','DTWEXBGS'],['CRYPTO & PROPERTY','CBBTCUSD','CBETHUSD','CSUSHPINSA','SECPENAV']]
-function getTrend(i,period){
- const a=data[i],[d,v]=end(i),weekly=i==='ICSA',m=({'1M':1,'1Q':3,'1Y':12,'5Y':60})[period]
- const blank={points:[],delta:'—',sense:''}
- if((!m&&month(i))||(quarter(i)&&m<3)||(weekly&&period==='1D'))return blank
- const target=m?cut(d,m):new Date(Date.parse(d)-86400000*(period==='1D'?1:7)).toISOString().slice(0,10)
- const index=a.findLastIndex(([t])=>t<=target)
- if(index<0||index>=a.length-1)return blank
- const [t,b]=a[index]
- if(Date.parse(target)-Date.parse(t)>86400000*(month(i)?0:weekly?6:5))return blank
- const moveBy=diff(i,v,b)
- if(!Number.isFinite(moveBy))return blank
- return {points:a.slice(index),delta:sign(+moveBy.toFixed(2))+(bp(i)?' bp':'%'),sense:v>b?'WIDER':v<b?'TIGHTER':'FLAT'}
-}
-function sheet(exporting=false){
-const period=$('trendWindow').value||'1D'
-let height=exporting?655:608,canvas=$('sheet');canvas.height=height*2;let c=canvas.getContext('2d');c.setTransform(2,0,0,2,0,0)
-function box(x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
-function label(s,x,y,size=13,color='#173943',bold=500,align='left',max=340){c.textAlign=align;c.fillStyle=color;c.font=bold+' '+size+'px system-ui';c.fillText(s,x,y,max)}
-box(0,0,1080,655,'#102e39');label('Daddy’s Daily Digital Dash',21,33,22,'white',700);label('US MARKET BRIEF   /   '+fmtDate(snapshot),1058,31,14,'#acedd8',650,'right')
-let a=['SP500','DJIA','NASDAQCOM'],up=a.filter(i=>end(i)[1]>data[i].at(-2)[1]).length
-label((up===0&&a.every(i=>end(i)[1]<data[i].at(-2)[1])?'All 3 stock indexes fell':up+' of 3 stock indexes rose')+'   ·   10Y yield '+direction('DGS10')+'   ·   High yield spreads '+direction('BAMLH0A0HYM2')+'   ·   Bitcoin '+raw('CBBTCUSD')+' as of '+end('CBBTCUSD')[0].slice(5)+' 5 PM PST',21,60,15,'#d8f2f0',500,'left',1030)
-setsHome.forEach(([head,...arr],k)=>{let x=16+k%2*528,y=77+Math.floor(k/2)*176;box(x,y,520,168,'#f8fbfa');label(head,x+10,y+21,12,'#00776c',750,'left',134)
-for(let [s0,h] of [['LATEST',218],['PRIOR Δ',284],[period+' TREND',357],[period+' CHANGE',448],['AS OF',509]])label(s0,x+h,y+21,10,'#526f79',650,'right')
-arr.forEach((i,j)=>{let z=y+50+j*33,inf=['CPIAUCNS','CPILFENS'].includes(i),v=inf?val(i,end(i)[1]):spread(i)||i=='THREEFYTP10'||i=='T10Y2Y'?rate(i):val(i,end(i)[1]),r=raw(i),d=meta[i][1]=='Crypto'?end(i)[0]:date(i)
-let {points,delta,sense}=getTrend(i,period)
-let ticker=''
-if(period=='1D'&&tradable.includes(i)&&feed[i]?.length>1){
- const q=feed[i],t=last(q)[0]
- points=q.map(([a,b])=>[new Date(a*1000).toISOString(),b])
- v=val(i,last(q)[1]);delta=sign(100*(last(q)[1]/q[0][1]-1))+'%'
- d=new Date(t*1000).toLocaleDateString('sv-SE',{timeZone:'America/New_York'})
- if(i.startsWith('CB')){ticker=(i=='CBBTCUSD'?'BTC':'ETH')+' · '+clock(t)+' ET';r='—'}
- else {let prev=data[i].findLast(p=>p[0]<d);r=prev?sign(100*(last(q)[1]/prev[1]-1))+'%':'—'}
-}
-let values=points.map(o=>o[1]),min=Math.min(...values),max=Math.max(...values),color=delta.startsWith('-')?'#b23e53':delta.startsWith('+')?'#00836f':'#56717a'
-box(x+10,z-19,500,1,'#dfebea');box(x+224,z-16,65,23,r=='—'?'#fff':tone(i));box(x+368,z-16,85,24,delta=='—'?'#fff':heat((inverse(i)?-1:1)*parseFloat(delta),bp(i)?25:5));color=ink(i,parseFloat(delta))
-label(ticker||({BAMLC0A0CM:'IG spread',BAMLH0A0HYM2:'HY spread',THREEFYTP10:'Term premium',SECPENAV:'PE NAV · QoQ',CBBTCUSD:'Bitcoin · 5 PM PST',CBETHUSD:'Ethereum · 5 PM PST',CPIAUCNS:'CPI YoY',CPILFENS:'Core CPI YoY',ICSA:'Claims · week',PALLFNFINDEXM:'Broad basket',DCOILWTICO:'WTI / bbl',PCOPPUSDM:'Copper / t'})[i]||meta[i][0],x+10,z,13,'#1e404d',550,'left',108)
-label(v,x+218,z,14,'#112e38',700,'right',95);label(r,x+284,z,12,ink(i,parseFloat(r)),650,'right',61)
-if(!points.length)label('—',x+330,z,12,'#859599',500,'center')
-if(points.length>1){c.strokeStyle=color;c.lineWidth=1.6;c.beginPath();points.forEach(([t,v0],idx)=>{let xx=x+297+64*(Date.parse(t)-Date.parse(points[0][0]))/(Date.parse(last(points)[0])-Date.parse(points[0][0])),yy=z+5-(max==min?9:18*(v0-min)/(max-min));if(idx)c.lineTo(xx,yy);else c.moveTo(xx,yy)});c.stroke()}
-label(delta,x+448,z-(spread(i)&&sense?6:0),12,color,650,'right',80)
-if(spread(i)&&sense)label(sense,x+448,z+7,10,color,700,'right')
-label(d.length==10?d.slice(5):d.slice(2),x+509,z,11,'#56717a',500,'right',53)})})
+function reports(){
 let ns=schedule.filter(e=>e.d>=today&&!['Early','Closed'].includes(e.name)).slice(0,5)
-$('reports').innerHTML='<b>Key Upcoming Reports</b>'+ns.map(e=>'<button data-key="event'+schedule.indexOf(e)+'" onclick="category=-1;cm='+((Number(e.d.slice(0,4))-2026)*12+Number(e.d.slice(5,7))-12)+';switchTab(9);$(\'cal\').scrollIntoView()">'+e.name+' <strong>'+e.d.slice(5).replace('-','/')+'</strong></button>').join('')+(ns.length?'':'No dates listed')
-if(exporting)label('Key Upcoming Reports',24,632,16,'#adf6ca',680,'left',202)
-let targets=''
-function hit(key,x,y,w,h,caption,action){
- targets+='<button type="button" class="hit" aria-label="'+caption+'" data-key="'+key+'" style="left:'+x/10.8+'%;top:'+100*y/height+'%;width:'+w/10.8+'%;height:'+100*h/height+'%" onclick="'+action+'"></button>'
-}
-setsHome.forEach(([head,...arr],k)=>{let x=16+k%2*528,y=77+Math.floor(k/2)*176
-arr.forEach((i,j)=>hit(i,x+5,y+31+j*33,510,32,(i=='BAMLC0A0CM'?'IG spread':meta[i][0])+' · '+date(i),'go(\''+i+'\')'))})
-if(exporting)ns.forEach((e,k)=>{let x=239+k*166
-label(e.name+'  '+e.d.slice(5).replace('-','/'),x,632,15,'#dcf3f0',550,'left',154)
-hit('event'+schedule.indexOf(e),x-6,607,160,39,e.name+' '+e.d,'category=-1;cm='+(e.d.startsWith('2026')?0:Number(e.d.slice(5,7)))+';switchTab(9)')})
-if(!ns.length)label('No upcoming dates listed',240,632,14,'white')
-$('hotspots').innerHTML=targets
+$('reports').innerHTML='<b>Key Upcoming Economic Reports</b><button class="calLink" onclick="category=-1;cm=homeMonth;switchTab(9);$(\'cal\').scrollIntoView()">View calendar →</button>'+ns.map(e=>'<button data-key="event'+schedule.indexOf(e)+'" onclick="category=-1;cm='+((Number(e.d.slice(0,4))-2026)*12+Number(e.d.slice(5,7))-12)+';switchTab(9);$(\'cal\').scrollIntoView()">'+e.name+' <strong>'+e.d.slice(5).replace('-','/')+'</strong></button>').join('')+(ns.length?'':'No dates listed')
 }
 function hideGloss(){$('gloss').hidden=true}
 function showGloss(el,x,y){
@@ -491,7 +518,7 @@ if(document.addEventListener){
  document.addEventListener('scroll',hideGloss,true)
  document.addEventListener('keydown',e=>{if(e.key=='Escape')hideGloss()})
 }
-function saveImage(){sheet(true);let a=document.createElement('a');a.href=$('sheet').toDataURL();sheet();a.download='Market-brief-'+snapshot+'-'+$('trendWindow').value+'.png';a.click()}
+
 const terms={DJIA:'dow|dow jones',SP500:'s&p|sp500|s&p 500',NASDAQCOM:'nasdaq',DGS30:'30y|30 year|30 yr|30yr',DGS10:'10y|10 year|10 yr|10yr',DGS2:'2y|2 year|2 yr|2yr',THREEFYTP10:'term premium',BAMLH0A0HYM2:'high yield|hy|junk',BAMLC0A0CM:'ig|investment grade|ig spread',BAMLC0A4CBBB:'bbb',BAMLH0A3HYC:'ccc',CBBTCUSD:'btc|bitcoin',CBETHUSD:'eth|ether|ethereum',CBLTCUSD:'ltc',CPIAUCNS:'cpi|inflation',CPILFENS:'core cpi',PCEPILFE:'pce',PPIFIS:'ppi',GDPC1:'gdp',PAYEMS:'jobs|payrolls',DCOILWTICO:'oil|wti',VIXCLS:'vix|volatility',T10Y2Y:'yield curve',SECPENAV:'private equity|pe nav',SECRENAV:'real estate',ICSA:'claims',UNRATE:'unemployment',T10YIE:'breakeven'}
 function answer(input){
 let clean=s=>' '+s.toLowerCase().replace(/[^a-z0-9&]+/g,' ').trim()+' ',q=clean(input),hits=ids.filter(i=>[i,meta[i][0],...(terms[i]||'').split('|')].some(x=>q.includes(clean(x))))
@@ -511,7 +538,7 @@ $('ask').onsubmit=e=>{e.preventDefault();$('answer').innerHTML=answer($('query')
 function render(){
 $('stamp').textContent='80/82 FRED feeds refreshed 2026-12-22 · FRED + SEC  /  Latest observation  ·  '+ids.map(i=>end(i)[0]).sort().pop()
 $('tabs').innerHTML=[0,1,12,2,3,4,5,6,7,8,9,10,11].map(k=>'<button class="'+(tab==names[k]?'on':'')+'" onclick="switchTab('+k+')">'+names[k]+'</button>').join('')
-$('summary').hidden=tab!=names[0];$('cal').hidden=tab!='Calendar';$('explore').hidden=tab=='Calendar'
+$('cal').hidden=tab!='Calendar';$('explore').hidden=tab=='Calendar'
 $('insight').hidden=tab=='Calendar'
 if(tab===names[0])$('explore').prepend($('insight'))
 else $('grid').after($('insight'))
@@ -521,13 +548,11 @@ $('grid').style.display=tab=='Futures'?'none':''
 $('allSeries').hidden=tab=='Futures'
 if(tab=='Calendar'){calendar(cm);return}
 if(tab=='Futures'){$('context').innerHTML='';$('cards').innerHTML='';return}
-if(tab==names[0])sheet()
+if(tab==names[0])reports()
 explain()
 let list=tab=='Business cycle'||tab=='Daily summary'?[]:tab=='Economy'?['CPIAUCNS','PCEPILFE','UNRATE','PAYEMS','GDPC1']:tab==names[0]?['SP500','DJIA','NASDAQCOM','DGS10','DGS30']:group()
 $('cards').innerHTML=list.slice(0,5).map(i=>{let a=data[i].slice(-45).map(x=>x[1]),lo=Math.min(...a),hi=Math.max(...a);return '<button data-key="'+i+'" class="tile '+(id==i?'on':'')+'" onclick="pick(\''+i+'\');$(\'chart\').scrollIntoView({behavior:\'smooth\'})">'+meta[i][0]+'<strong>'+val(i,end(i)[1])+'</strong>'+move(i)+'<br><small>'+date(i)+'</small><svg viewBox="0 0 90 46"><polyline fill="none" stroke="'+(last(a)>=a.at(-2)?'#008879':'#c44752')+'" stroke-width="2" points="'+a.map((x,k)=>k*88/(a.length-1)+','+(43-40*(x-lo)/(hi-lo||1))).join(' ')+'"/></svg></button>'}).join('')
-$('brief').innerHTML='<h3>Selected indicator</h3><h2>'+meta[id][0]+'</h2><p>'+meta[id][4]+'</p>'+[0,1,3,12].map(m=>{let b=comparison(id,m);return b?'<p><b>'+move(id,m)+'</b><br><small>'+date(id,b[0])+' → '+date(id)+'</small></p>':''}).join('')+source(id)
-if(tab=='Private markets')$('brief').innerHTML='<h3>Private markets · Q1 2026</h3><h2>Fund size vs. property prices</h2><p>Since the previous quarter, private equity NAV changed '+move('SECPENAV')+', real estate NAV '+move('SECRENAV')+' and venture capital NAV '+move('SECVCNAV')+'.</p><b>How to read NAV</b><p>These are aggregate net assets of Form PF filers. New funds, contributions, distributions and valuation changes all affect totals. NAV growth does not measure investment returns.</p><b>US property prices</b><p>Commercial prices changed '+sign(end('COMREPUSQ159N')[1])+'% YoY ('+date('COMREPUSQ159N')+'). Home prices changed '+move('CSUSHPINSA',12)+' YoY ('+date('CSUSHPINSA')+').</p><small>SEC figures are a fixed quarterly snapshot. Property series refresh via FRED.</small>'
-if(tab=='Commodities'){$('brief').innerHTML='<h3>Commodity monitor</h3><h2>Monthly price changes</h2><p>The IMF basket moved '+move('PALLFNFINDEXM')+' in '+date('PALLFNFINDEXM')+' and '+move('PALLFNFINDEXM',12)+' over a year.</p><b>Industrial metals</b><p>Copper '+move('PCOPPUSDM')+' · Aluminum '+move('PALUMUSDM')+'</p><b>Grains</b><p>Wheat '+move('PWHEAMTUSDM')+' · Corn '+move('PMAIZMTUSDM')+'</p><b>Energy · trailing month</b><p>WTI '+move('DCOILWTICO',1)+' · Gas '+move('DHHNGSP',1)+'</p><small>Energy uses daily spot observations. Metals and grains use monthly averages. See dates below.</small>'}
+$('brief').innerHTML=statsPanel(id)
 table();draw()}
 function switchTab(k){sectionIndex=0;tab=names[k];$('filter').selectedIndex=0;basket=tab=='Fiscal & trade'?'Public finances':'Key releases';months=tab=='Fiscal & trade'?60:12
 if(tab=='Calendar'||tab=='Futures'){render();return}pick(tab=='Economy'?'CPIAUCNS':group()[0])}
