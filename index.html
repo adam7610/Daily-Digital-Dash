@@ -275,6 +275,31 @@ html.night{color-scheme:dark;--surface:#122331;--raised:#1b3243;--stroke:#2d4859
 .driver9{border-left:3px solid #628ee4;padding-left:11px;margin-top:14px;font-size:14px;line-height:1.5}
 .move9{display:grid;grid-template-columns:minmax(112px,1fr) 1fr auto;align-items:center;gap:10px;margin:14px 0;font-size:13px}
 .move9 i{display:block;height:8px;border-radius:5px}
+
+html.night{--text:#f5faff;--muted:#d2e3ee;--neg:#ff9da7;--pos:#78efc1}
+html.night :is(#detail,#stats,#allSeries td,.metricTitle,.signalLine,.pulse,.trendBrief,.tile,#brief,.scorebox,#context) {color:var(--text)}
+html.night :is(#allSeries td[style*="background"] b,[style*="color:#536977"],[style*="color:#56717a"],.metricSheet td,#detail b:not([style*="008879"]),.tile small){color:var(--text)!important}
+html.night #allSeries td[style*="background"] small{color:white!important}
+html.night input::placeholder{color:#cfdeeb;opacity:1}
+html.night svg text{fill:#e4f2fa}
+html.night .metricTitle{color:var(--pos)!important}
+html.night .shade{color:white!important;background:#102230!important}
+html.night .shade[style*="32,187"]{background:#115143!important}
+html.night .shade[style*="236,84"]{background:#662c3a!important}
+html.night #allSeries td[style*="background:#fff"]{background:transparent!important}
+html.night #brief .chg{font-weight:750}
+html.night .pulse .bias:not(.b1):not(.b-1){background:#354f62;color:white}
+html:not(.night) :is(#allSeries td small,.metricSheet th,#brief small,#detail,.tile small){color:#36505c!important}
+body :is(.metricSheet th,th,small,.note,#detail,.pulse small,.metricTitle,#allSeries td small,#brief small){font-size:max(13px,.85rem);line-height:1.45}
+body #marketHero .heat .tileChoices button{font-size:12px}
+.benchWrap{overflow:auto;margin:8px 0 12px}
+.benchWrap table{width:100%;min-width:0;table-layout:fixed;font-variant-numeric:tabular-nums}
+.benchWrap :is(th,td){white-space:normal;overflow-wrap:anywhere;text-align:right;padding:8px 4px;font-size:14px}
+.benchWrap :is(th,td):first-child{text-align:left;width:34%}
+.benchWrap td:last-child{font-weight:750;color:#104b62;background:#def1fa}
+.night .benchWrap td:last-child{background:#20435b;color:#effaff}
+.benchWrap tr{cursor:default}
+@media(max-width:550px){.benchWrap :is(th,td){font-size:13px;padding:7px 2px}.benchWrap :is(th,td):first-child{width:29%}}
 </style>
 <header><div><div id=brand><h1><svg width=35 height=34 viewBox="0 0 35 34"><path stroke="#a9f8c3" stroke-width="6" d="M4 31V20M13 31V10M22 31V15M31 31V2"/></svg>Daddy’s Daily Digital Dash</h1><div id=dashActions><button aria-haspopup="dialog" onclick="openReading()">Reading ↗</button><button id=themeToggle onclick="toggleTheme()">☾ Dark mode</button><button id=checkNow style="background:#214753;color:#bcffde;padding:4px 9px;border:1px solid #49717c;border-radius:6px;font-size:12px" title="Check for the newest published market snapshot">↻ Refresh</button></div></div><nav id=tabs></nav></div></header>
 <div role="tooltip" id="gloss" hidden></div><main><div id=askbox><form id=ask class=row><input id=query list=suggestions aria-label="Search dashboard" placeholder="Ask about the data… Is credit widening? When is CPI? Dow vs Nasdaq 1Y" autocomplete=off><datalist id=suggestions></datalist><button>Ask the dash ↗</button></form><div id=answer aria-live=polite></div></div>
@@ -1114,8 +1139,28 @@ function watchBreadth(){
 function metricTable(i){
  const a=data[i],[d,v]=end(i),year=a.filter(p=>p[0]>=cut(d,12)),pct=Math.round(100*year.filter(p=>p[1]<=v).length/year.length)
  const slow=annual(i)||quarter(i)||month(i)||weekIds.includes(i),n=Math.min(a.length,annual(i)?5:quarter(i)?4:month(i)?12:weekIds.includes(i)?13:50)
- const avg=avgOf(a.slice(-n).map(p=>p[1])),fmt=x=>spread(i)?num(x*100)+' bp':val(i,x)
- const rows=[[n+'-reading avg',fmt(avg)],['vs. average',avg||bp(i)?formatMove(i,v,avg):'—']]
+ const fmt=x=>spread(i)?num(x*100)+' bp':val(i,x)
+ const rows=[],bench=[]
+ const addBench=(label,current,reference,gap)=>bench.push([label,current,reference,gap])
+ for(const count of (annual(i)?[3,5]:quarter(i)?[4,12]:month(i)?[3,12]:weekIds.includes(i)?[13,52]:[20,50,200])){
+  if(a.length<=count)continue
+  const base=avgOf(a.slice(-count-1,-1).map(p=>p[1]))
+  addBench('Prior '+count+' '+(annual(i)?'years':quarter(i)?'quarters':month(i)?'months':weekIds.includes(i)?'weeks':'sessions')+' avg',fmt(v),fmt(base),bp(i)||base>0?formatMove(i,v,base):sign(v-base)+' pts')
+ }
+ const peer=i==='SP500'?'NASDAQCOM':maOK(i)||i==='IWM'?'SP500':i==='CBBTCUSD'?'CBETHUSD':i==='CBETHUSD'?'CBBTCUSD':null
+ if(peer&&data[peer]&&peer!==i){
+  const prices=new Map(data[peer]),start=a.findLast(p=>p[0]<=cut(d,1)&&prices.has(p[0]))
+  if(start&&prices.has(d)&&start[1]>0&&prices.get(start[0])>0&&Date.parse(d)-Date.parse(start[0])<=37*86400000){
+   const x=100*(v/start[1]-1),y=100*(prices.get(d)/prices.get(start[0])-1)
+   addBench('1M return vs '+meta[peer][0],sign(x)+'%',sign(y)+'%',sign(x-y)+' pp')
+  }
+ }
+ if(/^DGS/.test(i)){
+  const k=i==='DGS10'?'DGS2':'DGS10',b=data[k]?.findLast(p=>p[0]===d)
+  if(b)addBench(meta[k][0],fmt(v),fmt(b[1]),sign((v-b[1])*100)+' bp')
+ }
+ const comparisonTable=bench.length?'<div class=benchWrap><table><thead><tr><th>Benchmark</th><th>Latest</th><th>Reference</th><th>Gap</th></tr></thead><tbody>'+bench.map(row=>'<tr>'+row.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':''
+ 
  const put=(label,value)=>rows.push([label,value])
  if(year.length>=10)put('1Y percentile',pct+'%')
  if(!slow)put('RSI · 14',rsi(a))
@@ -1138,8 +1183,8 @@ function metricTable(i){
  if(i==='GDPC1'&&a.length>1)put('Annualized QoQ',sign(100*((v/a.at(-2)[1])**4-1))+'%')
  if(i==='PAYEMS')put('Net jobs',raw(i))
  if(slow){put('Prior reading',fmt(a.at(-2)[1]));put('Observations',year.length+' in 1Y')}
- if(!slow&&rows.length===4){const z=a.slice(-31).map(p=>p[1]),moves=z.slice(1).map((p,j)=>diff(i,p,z[j]));if(moves.length===30&&moves.every(Number.isFinite)){put('30D volatility',num(Math.sqrt(moves.reduce((s,x)=>s+(x-avgOf(moves))**2,0)/29))+(bp(i)?' bp':'%'));put('Up days',moves.filter(x=>x>0).length+' / 30')}}
- return '<div class=metricTitle>Key statistics · '+esc(meta[i][0])+'</div><table class=metricSheet><tbody>'+rows.map(([label,x])=>'<tr><th>'+esc(label)+'</th><td>'+esc(x)+'</td></tr>').join('')+'</tbody></table>'
+ if(!slow&&rows.length===2){const z=a.slice(-31).map(p=>p[1]),moves=z.slice(1).map((p,j)=>diff(i,p,z[j]));if(moves.length===30&&moves.every(Number.isFinite)){put('30D volatility',num(Math.sqrt(moves.reduce((s,x)=>s+(x-avgOf(moves))**2,0)/29))+(bp(i)?' bp':'%'));put('Up days',moves.filter(x=>x>0).length+' / 30')}}
+ return '<div class=metricTitle>Key statistics · '+esc(meta[i][0])+'</div>'+comparisonTable+'<table class=metricSheet><tbody>'+rows.map(([label,x])=>'<tr><th>'+esc(label)+'</th><td>'+esc(x)+'</td></tr>').join('')+'</tbody></table>'
 }
 
 let extraLines=[],sparkTerm=12
@@ -1312,8 +1357,8 @@ const activeTab=$('tabs').querySelector?.('.on')
 if(activeTab){const nav=$('tabs');if(activeTab.offsetLeft-nav.offsetLeft< nav.scrollLeft||activeTab.offsetLeft-nav.offsetLeft+activeTab.offsetWidth>nav.scrollLeft+nav.clientWidth)nav.scrollLeft=activeTab.offsetLeft-nav.offsetLeft-20}
 $('cal').hidden=tab!='Calendar';$('explore').hidden=tab=='Calendar'
 $('insight').hidden=tab=='Calendar'
-if(tab===names[0]){$('explore').prepend($('insight'));$('insight').after($('quick'))}
-else {$('grid').after($('insight'));$('policy').before($('quick'))}
+if(tab===names[0]){$('explore').prepend($('insight'));$('grid').after($('quick'))}
+else {$('grid').after($('insight'));$('grid').after($('quick'))}
 insights()
 if(tab==='Currencies'){
  $('grid').hidden=true;$('grid').style.display='none';$('allSeries').hidden=true
