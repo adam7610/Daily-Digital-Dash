@@ -252,6 +252,29 @@ html.night{color-scheme:dark;--surface:#122331;--raised:#1b3243;--stroke:#2d4859
 #insight .rightRail .newsRail a strong{font-size:13px}
 #insight .rightRail .newsRail a{padding:9px 0}
 #insight #reports button.calLink{font-weight:650}
+
+#insight .rightRail{grid-template-columns:minmax(0,1fr)}
+#insight #reports{grid-template-columns:minmax(0,1fr);min-width:0;gap:6px}
+#insight #reports>b{font-size:17px;line-height:1.25}
+#insight #reports button[data-short]{display:grid;grid-template-columns:58px minmax(0,1fr);gap:7px;align-items:center;text-align:left;white-space:normal;line-height:1.35;padding:9px 7px;min-width:0}
+#insight #reports strong{text-align:center;margin:0}
+#reports small{display:block;font-size:12px;font-weight:450;opacity:.9;margin-top:3px}
+#insight .newsRail{min-width:0}
+@media(min-width:1100px){
+#insight .rightRail{align-self:stretch;grid-template-rows:auto minmax(0,1fr)}
+#insight .newsRail{contain:size;overflow:auto;min-height:230px;display:flex;flex-direction:column}
+#insight .railItems{flex:1;display:flex;flex-direction:column}
+#insight .rightRail .newsRail a{flex:1;display:flex;flex-direction:column;justify-content:center}
+}
+@media(min-width:721px) and (max-width:1099px){#insight .rightRail{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}}
+#allSeries #categories{flex-wrap:nowrap;overflow-x:auto;gap:4px;padding-bottom:4px}
+#allSeries #categories button{white-space:nowrap;flex:1 0 auto;font-size:12px;padding:7px 5px}
+.lensHead,.lensLine{flex-wrap:wrap;gap:12px}.lensLine{font-size:14px;margin:14px 0 0}.lensLine span{border-left:1px solid #8298a780;padding-left:12px}
+.lens8 .pulse table{min-width:350px}.lens8 .pulse td,.lens8 .pulse th{padding:7px 5px}
+.rank8{display:grid;grid-template-columns:125px 1fr 72px;align-items:center;font-size:13px;margin-top:6px}.rank8 i{height:6px;border-radius:5px}.rank8 b{text-align:right}
+.driver9{border-left:3px solid #628ee4;padding-left:11px;margin-top:14px;font-size:14px;line-height:1.5}
+.move9{display:grid;grid-template-columns:minmax(112px,1fr) 1fr auto;align-items:center;gap:10px;margin:14px 0;font-size:13px}
+.move9 i{display:block;height:8px;border-radius:5px}
 </style>
 <header><div><div id=brand><h1><svg width=35 height=34 viewBox="0 0 35 34"><path stroke="#a9f8c3" stroke-width="6" d="M4 31V20M13 31V10M22 31V15M31 31V2"/></svg>Daddy’s Daily Digital Dash</h1><div id=dashActions><button aria-haspopup="dialog" onclick="openReading()">Reading ↗</button><button id=themeToggle onclick="toggleTheme()">☾ Dark mode</button><button id=checkNow style="background:#214753;color:#bcffde;padding:4px 9px;border:1px solid #49717c;border-radius:6px;font-size:12px" title="Check for the newest published market snapshot">↻ Refresh</button></div></div><nav id=tabs></nav></div></header>
 <div role="tooltip" id="gloss" hidden></div><main><div id=askbox><form id=ask class=row><input id=query list=suggestions aria-label="Search dashboard" placeholder="Ask about the data… Is credit widening? When is CPI? Dow vs Nasdaq 1Y" autocomplete=off><datalist id=suggestions></datalist><button>Ask the dash ↗</button></form><div id=answer aria-live=polite></div></div>
@@ -1173,10 +1196,21 @@ function volumeDesk(){
 function releaseDesk(){
  const recapDay='2026-12-23'
  const rows=[['Headline PCE · Nov YoY','3.8%','3.7%','<b class="bias b-1">+0.1 pp</b>'],['Core PCE · Nov YoY','3.4%','3.4%','In line'],['Real GDP · Q3 annualized','4.3%','4.3%','In line']]
- const releases=(feed.releases||[]).filter(r=>r.day>recapDay&&r.day<=today).slice(-7).reverse()
- const current=releases.length?'<h3>Latest data updates</h3>'+grid(['Indicator','Period','Latest','Previous','First seen'],releases.map(r=>[drill(r.key),date(r.key,r.period),r.value,r.prior,r.day])):''
+ const keys=['ICSA','PCEPI','PCEPILFE','GDPC1','CPIAUCNS','CPILFENS','PAYEMS','UNRATE','PPIFIS','RSAFS','INDPRO','HOUST']
+ const readings=keys.filter(k=>data[k]?.length>=3).map(k=>{
+ const a=data[k],fmt=n=>{
+ const v=a.at(n)[1],p=a.at(n-1)[1]
+ if(k==='ICSA')return num(v)
+ if(k==='PAYEMS')return sign(Math.round((v-p)*1000))
+ if(k==='UNRATE'||inflation.includes(k))return v.toFixed(1)+'%'
+ return (100*((v/p)**(k==='GDPC1'?4:1)-1)).toFixed(1)+'%'
+ }
+ const suffix=({GDPC1:' · ann.',PAYEMS:' · jobs',RSAFS:' · MoM',INDPRO:' · MoM',HOUST:' · MoM'})[k]||''
+ return [drill(k)+suffix,date(k),'<b>'+fmt(-1)+'</b>',fmt(-2)]
+ })
+ const current='<h3>Latest economic readings</h3>'+grid(['Indicator','Period','Latest','Prior'],readings.slice(0,8))+'<details><summary>Producer prices, sales, output & housing</summary>'+grid(['Indicator','Period','Latest','Prior'],readings.slice(8))+'</details>'
  const story='<h3>'+(today===recapDay?'Today’s economic releases':'Release recap')+' · Dec 23, 2026</h3>'+grid(['Release','Actual','Consensus','Surprise'],rows)+'<small>'+ext('https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026','BEA · PCE')+' · '+ext('https://www.bea.gov/index.php/news/2026/gdp-third-estimate-industries-corporate-profits-state-gdp-and-state-personal-income-3rd','BEA · GDP')+' · '+ext('https://ca.marketscreener.com/news/dollar-holds-near-21-month-high-ahead-of-final-us-inflation-reading-of-the-year-ce7959dadd8dfe26','Reuters · PCE poll')+' · '+ext('https://www.wsj.com/economy/trade/treasurys-steady-european-bond-yields-mostly-higher-ahead-of-u-s-data-367be91a','WSJ · GDP consensus')+'</small>'
- return '<div class=pulse>'+current+(releases.length?'<details><summary>Dec 23 release recap</summary>'+story+'</details>':story)+'</div>'
+ return '<div class=pulse>'+current+'<details><summary>Dec 23, 2026 · actual vs. forecast</summary>'+story+'</details></div>' 
 }
 
 let scoreView='SP500'
@@ -1203,11 +1237,13 @@ function dailyLens(){
  if(p&&p!==last(bars))pts.push([target,p[1]])
  }
  pts.push(['Latest',v])
- const rows=pts.slice(1).map(([name,x],j)=>{
- const delta=x-pts[j][1]
- return [pts[j][0]+' → '+name,sign(delta),pct(100*delta/prev[1]),Math.abs(ret)<.1?'—':num(100*delta/(v-prev[1]))+'%']
- })
- move=box('When the S&P 500 moved',grid(['Window · ET','Points','Return¹','Share of net'],rows)+'<small>¹ Each move as a percentage of the prior close. Negative shares offset the net move. '+(pts.length===2?'Intraday split unavailable.': 'Shares hidden for net moves under ±0.1%.')+'</small>')
+ const moves=pts.slice(1).map(([name,x],j)=>[pts[j][0]+' → '+name,x-pts[j][1]])
+ const max=Math.max(.001,...moves.map(r=>Math.abs(r[1])))
+ const timing=moves.map(([window,delta])=>'<div class=move9><span>'+window+'</span><div><i style="width:'+100*Math.abs(delta)/max+'%;background:'+(delta<0?'#e57482':'#32b58c')+'"></i></div><b>'+sign(delta)+' pts</b></div>').join('')
+ const article=(feed.read0||[]).find(([t,u,day])=>day===d&&/^https?:/.test(u)&&/stocks|s&p 500|wall street/i.test(t)&&/after|amid|lift|as |on |driv|fuel|weigh|boost/i.test(t)&&!/futures|outlook|forecast/i.test(t))
+ const context=d==='2026-12-23'?'Nvidia and other chipmakers rebounded. Falling oil prices also helped airlines. '+ext('https://apnews.com/article/e391baec6e3ee0bff2bbeaaaa1f896dd','AP'):article?ext(esc(article[1]),esc(article[0])):'No same-day market explanation verified yet.'
+ const leaders=list.length>1?'Strongest sector ETF · '+sectorNames[list[0]]+' '+pct(perf(list[0]))+'<br>Weakest · '+sectorNames[last(list)]+' '+pct(perf(last(list))):''
+ move=box('When & why the S&P 500 moved',timing+'<small>Eastern time · '+(pts.length===2?'Intraday data unavailable':'Sampled index levels')+'</small><div class=driver9><b>Market context · '+fmtDate(d)+'</b><br>'+context+'</div><div class=driver9>'+leaders+'</div>')
  }else{
  const ref=new Map(data.SP500),prior=ref.get(d)
  const rows=[['1 day',prev],['1 week',a.at(-6)],... [1,3,12].map(m=>[m+'M',a.findLast(p=>p[0]<=cut(d,m))])].filter(r=>r[1]).map(([label,[start,x]])=>{
