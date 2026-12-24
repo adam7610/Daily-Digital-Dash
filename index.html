@@ -207,13 +207,58 @@ html.night{color-scheme:dark;--surface:#122331;--raised:#1b3243;--stroke:#2d4859
 @media(min-width:1580px){#marketHero .heat{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:1099px){#insight .marketSpread{grid-template-columns:100%}.railItems{display:grid;grid-template-columns:repeat(2,1fr);gap:0 16px}}
 @media(max-width:650px){.railItems{display:block}#dashActions{margin-left:0}#marketHero .heroTools>b{width:100%;margin-bottom:4px}}
+#insight .rightRail{display:grid;gap:14px;min-width:0}
+#insight .newsRail{background:#eef3ff;border:1px solid #c4d4f4;border-top:4px solid #708ee0}
+#insight .newsRail a{padding:10px 0}
+#insight .newsRail a b{color:#405da5}
+#insight #reports{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:#fff5de;color:#573d13;border:1px solid #edd197;border-top:4px solid #e2a644;border-radius:14px;padding:14px;margin:0}
+#insight #reports>b{grid-column:1/-1;font-size:20px;margin-bottom:5px}
+#insight #reports button{background:#ffffff90;color:inherit;padding:7px 3px;font-size:12px}
+#insight #reports strong{display:block;margin:3px 0 0;color:#845408}
+#insight #reports button:hover{outline:1px solid #d49927}
+#insight #reports .calLink{order:2;background:#754a0a!important;color:white!important}
+.night #insight .newsRail{background:#17253f;border-color:#324b73;border-top-color:#91adff}
+.night #insight .newsRail a b{color:#acc1ff}
+.night #insight #reports{background:#30291e;border-color:#635037;border-top-color:#efbe64;color:#ffe6ae}
+.night #insight #reports button{background:#443829!important;color:#fff2d5!important}
+.night #insight #reports strong{color:#ffce72}
+.night #insight #reports .calLink{background:#edbf70!important;color:#35260b!important}
+@media(max-width:1099px){#insight .rightRail{grid-template-columns:1fr 2fr;align-items:start}}
+@media(max-width:720px){#insight .rightRail{grid-template-columns:1fr}}
+.metricTitle{margin:16px 0 8px;font-weight:700}
+.metricSheet tbody{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.metricSheet tr{display:grid;align-content:center;text-align:left;background:#edf5f5;border-radius:8px;padding:10px;cursor:default}
+.metricSheet :is(th,td){padding:0;border:0;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.metricSheet th{font:500 12px system-ui;text-transform:none;letter-spacing:0}
+.metricSheet td{font-size:16px;font-weight:700;margin-top:4px}
+.night .metricSheet tr{background:#1c3347}
+#brief table{font-size:14px}
+#brief td small{font-size:12px}
+#brief .statScroll{margin-top:12px}
+.pulseHead,.volLine>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.pulseHead h3{margin:0}
+.signalStrip{display:flex;gap:4px;margin:14px 0 8px}
+.signal{height:7px;border-radius:3px;flex:1;background:#97a6b3}
+.signal.b1{background:#20b886}.signal.b-1{background:#ea6477}
+.signalLine{display:grid;grid-template-columns:1fr 18% 20% 24%;align-items:center;gap:3px;font-size:13px;padding:7px 0}
+.signalLine strong{text-align:center;font-size:12px}
+.volLine{margin-top:13px}
+.volLine small{flex:1}
+.volTrack{height:9px;background:#899eb336;position:relative;border-radius:4px;margin-top:6px}
+.volTrack i{display:block;height:100%;background:#628ee4;border-radius:4px}
+.volTrack em{position:absolute;top:-3px;bottom:-3px;border-right:2px solid currentColor}
+@media(max-width:700px){.metricSheet tbody{grid-template-columns:1fr 1fr}.signalLine{grid-template-columns:1fr auto auto}.signalLine small{grid-column:2;grid-row:2}.signalLine strong{grid-row:1/3;grid-column:3}}
+.night .pulse .signal.b1{background:#65e0ae}.night .pulse .signal.b-1{background:#ff8893}
+#insight .rightRail .newsRail a strong{font-size:13px}
+#insight .rightRail .newsRail a{padding:9px 0}
+#insight #reports button.calLink{font-weight:650}
 </style>
 <header><div><div id=brand><h1><svg width=35 height=34 viewBox="0 0 35 34"><path stroke="#a9f8c3" stroke-width="6" d="M4 31V20M13 31V10M22 31V15M31 31V2"/></svg>Daddy’s Daily Digital Dash</h1><div id=dashActions><button aria-haspopup="dialog" onclick="openReading()">Reading ↗</button><button id=themeToggle onclick="toggleTheme()">☾ Dark mode</button><button id=checkNow style="background:#214753;color:#bcffde;padding:4px 9px;border:1px solid #49717c;border-radius:6px;font-size:12px" title="Check for the newest published market snapshot">↻ Refresh</button></div></div><nav id=tabs></nav></div></header>
 <div role="tooltip" id="gloss" hidden></div><main><div id=askbox><form id=ask class=row><input id=query list=suggestions aria-label="Search dashboard" placeholder="Ask about the data… Is credit widening? When is CPI? Dow vs Nasdaq 1Y" autocomplete=off><datalist id=suggestions></datalist><button>Ask the dash ↗</button></form><div id=answer aria-live=polite></div></div>
 
 <section id=cal hidden></section><div id=quick></div><div id=policy></div><form hidden id=stockBar onsubmit="event.preventDefault();findStock(false)"><label for=lookup><b>Stock search</b></label><input id=lookup list=stockList autocomplete=off placeholder="Company or ticker · e.g. AAPL"><datalist id=stockList></datalist><button>Chart</button><button type=button onclick="findStock(true)">+ Compare</button><small id=stockMsg></small></form><div id=outside></div><div id=explore><div id=insight></div>
-<div id=cards></div><div id=grid><section id=chart><div class="row between"><h2 id=title tabindex=0></h2><div class=chartOpts><select id=primary aria-label="Chart indicator" onchange="selectChart(this.value)"></select><select id=compare aria-label="Compare series"></select></div></div><div id=peers class=row></div><div class=row id=stats></div><div class="row between"><div class=row id=ranges></div><select id=mode hidden><option>Level</option><option>Relative</option></select></div><div id=smas></div><div id=plot></div><div id=detail class=muted></div></section><article id=brief></article></div>
-<div id=reports hidden></div><div id=context></div><canvas hidden id=exportHeat width=2400 height=1860></canvas>
+<div id=cards></div><div id=grid><section id=chart><div class="row between"><h2 id=title tabindex=0></h2><div class=chartOpts><select id=primary aria-label="Chart indicator" onchange="selectChart(this.value)"></select><select id=compare aria-label="Compare series"></select></div></div><div id=peers class=row></div><div class=row id=stats></div><div class="row between"><div class=row id=ranges></div><select id=mode hidden><option>Level</option><option>Relative</option></select></div><div id=smas></div><div id=plot></div><div id=detail class=muted></div><div id=metricBlock></div></section><article id=brief></article></div>
+<div id=context></div><canvas hidden id=exportHeat width=2400 height=1860></canvas>
 <section id=allSeries><div class="row between"><h2>Market & economic indicators</h2><select id=filter aria-label="Filter by timing"><option>All indicators</option><option>Leading</option><option>Current</option><option>Lagging</option></select></div><div id=categories></div><p class=muted>Select a row to chart it. Each change includes the earlier level below it. Hover for its date.</p><div style="overflow:auto"><table><thead><tr><th>Indicator</th><th>Timing</th><th>Trend <select aria-label="Trend period" onchange="sparkTerm=+this.value;table()"><option value="1">1M</option><option value="3">1Q</option><option value="6">6M</option><option value="12" selected>1Y</option><option value="36">3Y</option><option value="60">5Y</option></select></th><th>As of</th><th>Latest</th><th id=prior>Prior level</th><th>Prior Δ</th><th>1M</th><th>3M</th><th>1Y</th><th>1Y range</th></tr></thead><tbody id=rows></tbody></table></div></section>
 </div><dialog id=newsPanel aria-label="Market reading"><div class="row between"><b>MARKET NEWS</b><button autofocus onclick="this.closest('dialog').close()">Close ×</button></div><section id=reading></section></dialog><footer><details id=sourcesRefresh><summary>Data sources & refresh status</summary><span id=stamp></span><span id=syncStatus role=status></span></details>Dec 23, 2026 reference closes from <a href="https://apnews.com/article/e391baec6e3ee0bff2bbeaaaa1f896dd">Associated Press</a>. Question search uses local matching and calculations only. Snapshot dates vary by source. Monthly economic data usually appear in a later month. Quarterly data use the first day of the quarter as a chart label. SEC Form PF Table 2.3 covers Q1 2024 through Q1 2026. Other sources · Federal Reserve Bank of St. Louis, FRED. Select the source link below each chart for definitions and original providers. Dates indicate observations, not publication dates. Monthly dates represent the full month. Data may be revised. Timing labels describe typical business-cycle relationships and can vary by cycle. Heat colors reflect a risk-asset and bondholder perspective. Unscored indicators remain white. Intraday prices are periodic snapshots from Yahoo Finance and Coinbase. 100 basis points (bp) = 1 percentage point. Market indexes exclude dividends. Comparisons show relative changes in levels, not investment returns.</footer></main>
 <script>
@@ -652,11 +697,11 @@ function readingRail(){
   }
  }
  const items=stories.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8)
- return `<aside class="newsRail" aria-label="Market headlines"><div class="railTop"><h2>Reading</h2><small>Market headlines</small></div><div class="railItems">${items.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer"><div><b>${esc(s.tag)}</b> · ${esc(s.date.slice(5).replace('-','/'))}</div><strong>${esc(s.title)} ↗</strong><small>${esc(s.publisher)}</small></a>`).join('')||'No saved headlines yet.'}</div><small>Via Google News · Publication dates</small></aside>`
+ return `<aside class="newsRail" aria-label="Market headlines"><div class="railTop"><h2>Key Reading</h2><small>Market headlines</small></div><div class="railItems">${items.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer"><div><b>${esc(s.tag)}</b> · ${esc(s.date.slice(5).replace('-','/'))}</div><strong>${esc(s.title)} ↗</strong><small>${esc(s.publisher)}</small></a>`).join('')||'No saved headlines yet.'}</div><small>Via Google News · Publication dates</small></aside>`
 }
 
 function marketMap(){
- return '<div class=marketSpread><section id=marketHero><div class="row between"><h2>How markets traded</h2><div class=heroTools><b title="S&amp;P 500 observation time · other feeds have independent dates">'+marketAsOf()+'</b><select aria-label="Tile trend period" onchange="tileTerm=this.value;tileWindows={};expandedTile=\'\';$(\'insight\').innerHTML=marketMap()">'+Object.entries(tileTerms).map(([k,v])=>'<option value="'+k+'" '+(tileTerm===k?'selected':'')+'>'+v+' trend</option>').join('')+'</select><button onclick="saveImage()">Save as PNG ↓</button></div></div><p class=recap>'+esc(recap().join(' '))+'</p><div class=heat>'+Object.keys(mapLabels).filter(i=>data[i]).map(tileCard).join('')+'</div></section>'+readingRail()+'</div>'
+ return '<div class=marketSpread><section id=marketHero><div class="row between"><h2>How markets traded</h2><div class=heroTools><b title="S&amp;P 500 observation time · other feeds have independent dates">'+marketAsOf()+'</b><select aria-label="Tile trend period" onchange="tileTerm=this.value;tileWindows={};expandedTile=\'\';$(\'insight\').innerHTML=marketMap()">'+Object.entries(tileTerms).map(([k,v])=>'<option value="'+k+'" '+(tileTerm===k?'selected':'')+'>'+v+' trend</option>').join('')+'</select><button onclick="saveImage()">Save as PNG ↓</button></div></div><p class=recap>'+esc(recap().join(' '))+'</p><div class=heat>'+Object.keys(mapLabels).filter(i=>data[i]).map(tileCard).join('')+'</div></section><div class=rightRail><div id=reports>'+reports()+'</div>'+readingRail()+'</div></div>'
 }
 
 function statsPanel(i){
@@ -668,7 +713,7 @@ function statsPanel(i){
  if(!b)return ''
  return '<tr><td>'+(m?m>=12?m/12+'Y':m+'M':'Prior')+'<small>'+date(i,b[0])+'</small></td><td>'+fmt(b[1])+'</td><td><b class=chg style="background:linear-gradient('+tone(i,m)+','+tone(i,m)+'),white">'+raw(i,m)+'</b></td></tr>'
  }).join('')
- return '<h3>Trend & history</h3><h2>'+meta[i][0]+'</h2><div class=latestStat><strong>'+fmt(v)+'</strong> <small>As of '+date(i)+'</small></div>'+trendBrief(i)+'<div class=statScroll><table><thead><tr><th>Period</th><th>Then</th><th>Change</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+(h>l?'<div class=rangeScale><div class="row between"><b>'+fmt(l)+'</b><small>'+(data[i][0][0]>cut(d,12)?'Available':'1Y')+' range</small><b>'+fmt(h)+'</b></div><div><i style="left:'+100*(v-l)/(h-l)+'%"></i></div></div>':'')+'<p>'+meta[i][4]+'</p>'+source(i)
+ return '<h3>Trend & history</h3><h2>'+meta[i][0]+'</h2><div class=latestStat><strong>'+fmt(v)+'</strong> <small>As of '+date(i)+'</small></div><div class=statScroll><table><thead><tr><th>Period</th><th>Then</th><th>Change</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+(h>l?'<div class=rangeScale><div class="row between"><b>'+fmt(l)+'</b><small>'+(data[i][0][0]>cut(d,12)?'Available':'1Y')+' range</small><b>'+fmt(h)+'</b></div><div><i style="left:'+100*(v-l)/(h-l)+'%"></i></div></div>':'')+'<div class=note>'+source(i)+'</div>'
 }
 function saveImage(){
  const c=$('exportHeat').getContext('2d')
@@ -875,7 +920,7 @@ function reading(){
 function insights(){
  reading()
  let k=names.indexOf(tab)
- $('reports').hidden=k!==0
+
  $('insight').innerHTML=k===0?marketMap():k===1?equities():k===2?bonds():k===3?panel('Credit spreads · basis points',grid(['Tier','As of','Spread','Prior','1M','3M','1Y'],['BAMLC0A0CM','BAMLC0A4CBBB','BAMLH0A0HYM2','BAMLH0A3HYC','BAA10Y'].map(i=>[drill(i),date(i),rate(i),...[0,1,3,12].map(m=>move(i,m))])),'Tighter spreads are green. Baa uses a nominal Treasury benchmark. Other credit tiers use option-adjusted spreads.'):k===4||k===11?curves():k===5?panel('Crypto momentum',tech(['CBBTCUSD','CBETHUSD','CBLTCUSD']),'Daily Coinbase snapshots. Select 1D to see the last sampled 24 hours.'):k===7||k===10?'<div id=macroSummary>'+econGrid()+'</div>':k===8?stage():k===12?international():''
 }
 
@@ -889,7 +934,7 @@ $('context').innerHTML=html
 function reports(){
 const policy=['Fed','Congress','EU summit']
 let ns=[...schedule.filter(e=>pendingEvent(e)&&!['Early','Closed',...policy].includes(e.name)).slice(0,4),...policy.map(next).filter(Boolean)].sort((a,b)=>a.d.localeCompare(b.d))
-$('reports').innerHTML='<b>Key Upcoming Economic Reports & Dates</b><button class="calLink" onclick="category=-1;cm=homeMonth;switchTab(9);$(\'cal\').scrollIntoView()">View calendar →</button>'+ns.map(e=>'<button data-key="event'+schedule.indexOf(e)+'" onclick="category=-1;cm='+((Number(e.d.slice(0,4))-2026)*12+Number(e.d.slice(5,7))-12)+';switchTab(9);$(\'cal\').scrollIntoView()">'+(e.name==='Fed'?'FOMC':e.name)+' <strong>'+(e.name==='Fed'?e.d.slice(5,7)+'/'+(+e.d.slice(8)-1)+'–'+e.d.slice(8):e.name==='EU summit'?'01/21–22':e.d.slice(5).replace('-','/'))+'</strong></button>').join('')+(ns.length?'':'No dates listed')
+return '<b>Key Dates</b><button class="calLink" onclick="category=-1;cm=homeMonth;switchTab(9);$(\'cal\').scrollIntoView()">View calendar →</button>'+ns.map(e=>'<button data-key="event'+schedule.indexOf(e)+'" onclick="category=-1;cm='+((Number(e.d.slice(0,4))-2026)*12+Number(e.d.slice(5,7))-12)+';switchTab(9);$(\'cal\').scrollIntoView()">'+(e.name==='Fed'?'FOMC':e.name)+' <strong>'+(e.name==='Fed'?e.d.slice(5,7)+'/'+(+e.d.slice(8)-1)+'–'+e.d.slice(8):e.name==='EU summit'?'01/21–22':e.d.slice(5).replace('-','/'))+'</strong></button>').join('')+(ns.length?'':'No dates listed')
 }
 function hideGloss(){$('gloss').hidden=true}
 function showGloss(el,x,y){
@@ -1040,16 +1085,37 @@ function watchBreadth(){
  ${list('All '+rows.length+' companies',rows)}
  <small>The 50-day average includes the latest price. Expand a row to see names and select a company to chart it.</small></div>`
 }
-function trendBrief(i){
- const a=data[i],v=end(i)[1],y=a.filter(p=>p[0]>=cut(end(i)[0],12)),pct=100*y.filter(p=>p[1]<=v).length/y.length
- const freq=annual(i)?'years':quarter(i)?'quarters':month(i)?'months':weekIds.includes(i)?'weeks':'sessions'
- const n=annual(i)||quarter(i)?4:month(i)?6:weekIds.includes(i)?13:50
- if(a.length<n)return ''
- const mean=avgOf(a.slice(-n).map(p=>p[1])),prior=a.at(-2)[1],slope=v-a.at(-n)[1]
- const trend=slope===0?'Flat':slope>0?'Rising':'Falling'
- const fmt=x=>spread(i)?num(x*100)+' bp':val(i,x)
- return `<div class=trendBrief><b>${trend} over ${n} ${freq}</b><div>Latest move　${formatMove(i,v,prior)}</div><div>${n}-reading average　${fmt(mean)}</div><div>Vs. average　${mean||bp(i)?formatMove(i,v,mean):'—'}</div>${y.length>=10?'<div>1Y percentile　'+Math.round(pct)+'%</div>':''}${freq==='sessions'?'<div>RSI · 14　'+rsi(a)+'</div>':''}</div>`
+function metricTable(i){
+ const a=data[i],[d,v]=end(i),year=a.filter(p=>p[0]>=cut(d,12)),pct=Math.round(100*year.filter(p=>p[1]<=v).length/year.length)
+ const slow=annual(i)||quarter(i)||month(i)||weekIds.includes(i),n=Math.min(a.length,annual(i)?5:quarter(i)?4:month(i)?12:weekIds.includes(i)?13:50)
+ const avg=avgOf(a.slice(-n).map(p=>p[1])),fmt=x=>spread(i)?num(x*100)+' bp':val(i,x)
+ const rows=[[n+'-reading avg',fmt(avg)],['vs. average',avg||bp(i)?formatMove(i,v,avg):'—']]
+ const put=(label,value)=>rows.push([label,value])
+ if(year.length>=10)put('1Y percentile',pct+'%')
+ if(!slow)put('RSI · 14',rsi(a))
+ const fund=peFunds[i],pe=last(feed.fundPE?.[fund]||[])
+ if(pe){
+ put(fund+' trailing P/E',pe[1]?num(pe[1])+'×':'—')
+ put(fund+' forward P/E',pe[2]?num(pe[2])+'×':'—')
+ }
+ if(i==='DCOILWTICO'||i==='DHHNGSP'){
+ const contracts=feed[i==='DCOILWTICO'?'futWTI':'futGas']||[],asof=contracts.map(x=>x[1]).sort().pop(),[f,g]=contracts.filter(x=>x[1]===asof)
+ if(f&&g){put(f[0].split('.')[0]+' · '+asof.slice(5),'$'+num(f[2]));put(g[0].split('.')[0]+' · '+asof.slice(5),'$'+num(g[2]));put('Futures curve',f[2]>g[2]?'Backwardation':f[2]<g[2]?'Contango':'Flat');put('Near − next','$'+num(f[2]-g[2]))}
+ }
+ if(/^DGS/.test(i)){
+ const y=i==='DGS3MO'?.25:+i.slice(3),dur=y<1?y/(1+y*v/100):v?(1-(1+v/200)**(-2*y))/(v/100):y
+ put('Mod. duration',num(dur)+' yr');put('+25 bp est.',num(-dur*.25)+'%')
+ }
+ if(spread(i)){put('1Y tightest',fmt(Math.min(...year.map(p=>p[1]))));put('1Y widest',fmt(Math.max(...year.map(p=>p[1]))))}
+ if(inflation.includes(i)){put('Prior YoY',fmt(a.at(-2)[1]));put('vs. prior',sign(v-a.at(-2)[1])+' pp')}
+ if(i==='MORTGAGE30US'){const bond=data.DGS10.findLast(p=>p[0]<=d);if(bond)put('vs. 10Y Treasury',sign((v-bond[1])*100)+' bp')}
+ if(i==='GDPC1'&&a.length>1)put('Annualized QoQ',sign(100*((v/a.at(-2)[1])**4-1))+'%')
+ if(i==='PAYEMS')put('Net jobs',raw(i))
+ if(slow){put('Prior reading',fmt(a.at(-2)[1]));put('Observations',year.length+' in 1Y')}
+ if(!slow&&rows.length===4){const z=a.slice(-31).map(p=>p[1]),moves=z.slice(1).map((p,j)=>diff(i,p,z[j]));if(moves.length===30&&moves.every(Number.isFinite)){put('30D volatility',num(Math.sqrt(moves.reduce((s,x)=>s+(x-avgOf(moves))**2,0)/29))+(bp(i)?' bp':'%'));put('Up days',moves.filter(x=>x>0).length+' / 30')}}
+ return '<div class=metricTitle>Key statistics · '+esc(meta[i][0])+'</div><table class=metricSheet><tbody>'+rows.map(([label,x])=>'<tr><th>'+esc(label)+'</th><td>'+esc(x)+'</td></tr>').join('')+'</tbody></table>'
 }
+
 let extraLines=[],sparkTerm=12
 const palette=['#008879','#8860c5','#c96b15','#2263ab','#ad3461']
 function setPeers(list){
@@ -1077,7 +1143,7 @@ function priorCell(i,m){
 }
 
 function riskPulse(){
- const keys=stocks.filter(k=>end(k)[0]===end('SP500')[0]&&data[k].length>=50)
+ const keys=Object.keys(sectorNames).filter(k=>data[k]?.length>=50&&end(k)[0]===end('SP500')[0])
  const share=keys.length?100*keys.filter(k=>end(k)[1]>avgOf(data[k].slice(-50).map(p=>p[1]))).length/keys.length:null
  const signals=[]
  const vote=(key,label,val,base,scale,invert,unit,benchmark)=>{
@@ -1086,32 +1152,30 @@ function riskPulse(){
  }
  const mean=(k,n)=>avgOf(data[k].slice(-n-1,-1).map(p=>p[1]))
  const px=end('SP500')[1],ma=mean('SP500',50)
- vote('SP500','S&P 500',px,ma,ma*.005,false,'','Prior 50D')
- if(share!==null)vote('SP500','Watchlist above 50D',share,50,5,false,'%','Half')
- vote('VIXCLS','VIX',end('VIXCLS')[1],mean('VIXCLS',20),.5,true,'','Prior 20D')
- vote('BAMLH0A0HYM2','High yield spread',end('BAMLH0A0HYM2')[1]*100,mean('BAMLH0A0HYM2',20)*100,5,true,' bp','Prior 20D')
+ vote('SP500','S&P vs. 50D',px,ma,ma*.005,false,'','Prior 50D')
+ if(share!==null)vote('SP500','Sectors above 50D',share,50,5,false,'%','Half')
+ vote('VIXCLS','VIX vs. 20D',end('VIXCLS')[1],mean('VIXCLS',20),.5,true,'','Prior 20D')
+ vote('BAMLH0A0HYM2','HY vs. 20D',end('BAMLH0A0HYM2')[1]*100,mean('BAMLH0A0HYM2',20)*100,5,true,' bp','Prior 20D')
  const n=signals.filter(s=>s.bias>0).length,b=signals.filter(s=>s.bias<0).length
  const tone=n-b>=2?'Risk-on':b-n>=2?'Risk-off':'Mixed'
- return '<div class=pulse><h3>Market sentiment · '+tone+'</h3><p>'+n+' supportive · '+b+' cautious · '+(signals.length-n-b)+' neutral</p>'+
- grid(['Signal','Latest','Benchmark','Read'],signals.map(s=>[s.label+'<small>'+date(s.key)+'</small>',s.val,s.base+'<small>'+s.benchmark+'</small>','<b class="bias b'+s.bias+'">'+(s.bias>0?'Supportive':s.bias<0?'Cautious':'Neutral')+'</b>']))+
- '<details><summary>How to read sentiment</summary>Equal votes. Higher S&P and broader participation are supportive. Lower VIX and narrower spreads are supportive. Neutral bands are under 0.5% of the S&P average, 5 percentage points of breadth, 0.5 VIX points and 5 bp of spread. A two-vote lead sets direction. The watchlist is a selected sample. Each signal uses its own date.</details></div>'
+ return `<div class=pulse><div class=pulseHead><h3>Market sentiment</h3><b>${tone}</b></div><div class=signalStrip>${signals.map(s=>`<i class="signal b${s.bias}"></i>`).join('')}</div>${signals.map(s=>`<div class=signalLine title="${date(s.key)} · ${s.benchmark} benchmark"><span>${s.label}</span><b>${s.val}</b><small>vs ${s.base}</small><strong class="bias b${s.bias}">${s.bias>0?'↑ Supportive':s.bias<0?'↓ Cautious':'– Neutral'}</strong></div>`).join('')}</div>`
 }
 function volumeDesk(){
  const shares=v=>num(v/1e6)+'M'
- const rows=['SPY','QQQ','IWM'].flatMap((k,j)=>{
- const r=feed.volume?.[k]
- if(!r)return []
- const matched=r.bench>0&&r.pace>0,base=matched?r.bench:r.mean,v=matched?r.pace:r.v
- return [[ext('https://finance.yahoo.com/quote/'+k+'/history/',k)+'<small>'+['S&P 500','Nasdaq 100','Russell 2000'][j]+'</small>',shares(v)+'<small>'+r.d+' · '+(matched?r.until:clock(r.t))+' '+easternZone(r.d)+'</small>',shares(base)+'<small>'+(matched?'Same time':'Full day')+'</small>',matched?'<b>'+num(v/base)+'×</b>':num(v/base*100)+'%<small>of full day</small>']]
+ const items=['SPY','QQQ','IWM'].filter(k=>feed.volume?.[k]).map(k=>{
+ const r=feed.volume[k],matched=r.bench>0&&r.pace>0,base=matched?r.bench:r.mean,v=matched?r.pace:r.v
+ return {k,r,matched,base,v,pct:v/base*100}
  })
- return '<div class=pulse><h3>ETF trading volume</h3><p>Shares traded vs. the prior 20 sessions</p>'+(rows.length?grid(['ETF','Volume','20D avg','Relative'],rows):'Volume data unavailable.')+'<small>Same-time ratios use completed five-minute bars. Full-day percentages show progress toward a typical day’s volume. These funds represent different markets.</small></div>'
+ const cap=Math.max(125,...items.map(o=>o.pct))
+ return `<div class=pulse><div class=pulseHead><h3>ETF volume</h3><small>│ 20-day average</small></div>${items.map(({k,r,matched,base,v,pct})=>`<div class=volLine><div>${ext('https://finance.yahoo.com/quote/'+k+'/history/',k)} <small>${shares(v)} / ${shares(base)} · ${matched?'same time':'full day'}</small><b>${num(pct)}%</b></div><div class=volTrack title="${r.d} · ${matched?r.until:clock(r.t)} ${easternZone(r.d)}"><i style="width:${100*pct/cap}%"></i><em style="left:${10000/cap}%"></em></div></div>`).join('')||'No volume data'}</div>`
 }
+
 function releaseDesk(){
  const recapDay='2026-12-23'
  const rows=[['Headline PCE · Nov YoY','3.8%','3.7%','<b class="bias b-1">+0.1 pp</b>'],['Core PCE · Nov YoY','3.4%','3.4%','In line'],['Real GDP · Q3 annualized','4.3%','4.3%','In line']]
  const releases=(feed.releases||[]).filter(r=>r.day>recapDay&&r.day<=today).slice(-7).reverse()
  const current=releases.length?'<h3>Latest data updates</h3>'+grid(['Indicator','Period','Latest','Previous','First seen'],releases.map(r=>[drill(r.key),date(r.key,r.period),r.value,r.prior,r.day])):''
- const story='<h3>'+(today===recapDay?'Today’s economic releases':'Release recap')+' · Dec 23, 2026</h3><p>Headline inflation topped forecasts by 0.1 percentage point. Core inflation met expectations. The third GDP estimate confirmed 4.3% growth.</p>'+grid(['Release','Actual','Consensus','Surprise'],rows)+'<small>'+ext('https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026','BEA · PCE')+' · '+ext('https://www.bea.gov/index.php/news/2026/gdp-third-estimate-industries-corporate-profits-state-gdp-and-state-personal-income-3rd','BEA · GDP')+' · '+ext('https://ca.marketscreener.com/news/dollar-holds-near-21-month-high-ahead-of-final-us-inflation-reading-of-the-year-ce7959dadd8dfe26','Reuters · PCE poll')+' · '+ext('https://www.wsj.com/economy/trade/treasurys-steady-european-bond-yields-mostly-higher-ahead-of-u-s-data-367be91a','WSJ · GDP consensus')+'</small>'
+ const story='<h3>'+(today===recapDay?'Today’s economic releases':'Release recap')+' · Dec 23, 2026</h3>'+grid(['Release','Actual','Consensus','Surprise'],rows)+'<small>'+ext('https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026','BEA · PCE')+' · '+ext('https://www.bea.gov/index.php/news/2026/gdp-third-estimate-industries-corporate-profits-state-gdp-and-state-personal-income-3rd','BEA · GDP')+' · '+ext('https://ca.marketscreener.com/news/dollar-holds-near-21-month-high-ahead-of-final-us-inflation-reading-of-the-year-ce7959dadd8dfe26','Reuters · PCE poll')+' · '+ext('https://www.wsj.com/economy/trade/treasurys-steady-european-bond-yields-mostly-higher-ahead-of-u-s-data-367be91a','WSJ · GDP consensus')+'</small>'
  return '<div class=pulse>'+current+(releases.length?'<details><summary>Dec 23 release recap</summary>'+story+'</details>':story)+'</div>'
 }
 
@@ -1125,7 +1189,8 @@ function scorecard(k){
  fxLoad();let d=[...(fxCache.USD?.keys()||[])],b=d.at(-2),t=last(d)
  let rows=['EUR','JPY','GBP','CAD'].map(c=>[c+' / USD',fxCache[c]?.has(t)&&fxCache[c].has(b)?sign(100*(fxCache[c].get(b)/fxCache[c].get(t)-1))+'%':'—',b+' → '+t]);h=tiles(rows)
  }else h='<div class="minis">'+cardsByTab[k].split(' ').filter(i=>data[i]).map(mini).join('')+'</div>'
- if(k===0||k===1){extra=watchBreadth();if(k===0)h=''}
+ if(k===1)extra=watchBreadth()
+ if(k===0)h=''
  if(k===0)extra='<div class=pulseGrid>'+riskPulse()+volumeDesk()+'</div>'+releaseDesk()+extra
  if(k===7){
  const a=end('PCEPI'),b=end('PCEPILFE')
@@ -1179,7 +1244,7 @@ $('grid').style.display=tab=='Futures'?'none':''
 $('allSeries').hidden=tab=='Futures'
 if(tab=='Calendar'){calendar(cm);return}
 if(tab=='Futures'){$('context').innerHTML='';$('cards').innerHTML='';return}
-if(tab==names[0])reports()
+
 explain()
 let list=tab==='US Equities'?['SP500','NASDAQCOM','DJIA','IWM','VIXCLS'].filter(k=>data[k]):tab=='Business cycle'||tab=='Daily summary'?[]:tab=='Economy'?['CPIAUCNS','PCEPILFE','UNRATE','PAYEMS','GDPC1']:tab==names[0]?['SP500','DJIA','NASDAQCOM','DGS10','DGS30']:group()
 $('cards').innerHTML=list.slice(0,5).map(i=>{let a=data[i].slice(-45).map(x=>x[1]),lo=Math.min(...a),hi=Math.max(...a);return '<button data-key="'+i+'" class="tile '+(id==i?'on':'')+'" onclick="pick(\''+i+'\');$(\'chart\').scrollIntoView({behavior:\'smooth\'})">'+meta[i][0]+'<strong>'+val(i,end(i)[1])+'</strong>'+move(i)+'<br><small>'+date(i)+'</small><svg viewBox="0 0 90 46"><polyline fill="none" stroke="'+(last(a)>=a.at(-2)?'#008879':'#c44752')+'" stroke-width="2" points="'+a.map((x,k)=>k*88/(a.length-1)+','+(43-40*(x-lo)/(hi-lo||1))).join(' ')+'"/></svg></button>'}).join('')
@@ -1205,6 +1270,7 @@ function table(){
  $('prior').hidden=true
  let a=(home?Object.values(groups)[sectionIndex]:group()).filter(i=>data[i]).filter(i=>!$('filter').selectedIndex||meta[i][2]==$('filter').value);if(tab=='Business cycle')$('cards').innerHTML='';$('rows').innerHTML=a.map(i=>{let [d,v]=end(i),vs=data[i].filter(x=>x[0]>=cut(d,12)).map(x=>x[1]),l=Math.min(...vs),h=Math.max(...vs);return '<tr class="'+(id==i?'selected':'')+'" onclick="pick(\''+i+'\');$(\'chart\').scrollIntoView({behavior:\'smooth\'})"><td><button data-key="'+i+'">'+meta[i][0]+(proxy.includes(i)?' †':'')+'</button></td><td>'+meta[i][2]+'</td><td>'+sparkCell(i)+'</td><td>'+date(i)+'</td><td><b>'+val(i,v)+'</b></td>'+[0,1,3,12].map(m=>priorCell(i,m)).join('')+'<td><div style="height:4px;background:#d7e1e2;border-radius:5px"><div style="width:9px;height:9px;border-radius:50%;background:#185964;position:relative;top:-3px;left:'+92*(v-l)/(h-l||1)+'%"></div></div></td></tr>'}).join('')||'<tr><td colspan=10>No matches. Try All indicators or another category.</td></tr>'}
 function draw(){toolbar()
+$('metricBlock').innerHTML=metricTable(id)
 const peers=[other,...extraLines].filter(Boolean)
 $('peers').innerHTML=peers.map((k,j)=>`<button style="color:${palette[j+1]}" onclick="removePeer('${k}')">${esc(meta[k][0])} ×</button>`).join('')+(peers.length?'<button onclick="setPeers([]);draw()">Clear all</button>':'')
 let [d,v]=end(id),monthly=[id,...peers].some(month),q=[id,...peers].some(quarter)
