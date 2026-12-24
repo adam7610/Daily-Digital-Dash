@@ -300,6 +300,68 @@ body #marketHero .heat .tileChoices button{font-size:12px}
 .night .benchWrap td:last-child{background:#20435b;color:#effaff}
 .benchWrap tr{cursor:default}
 @media(max-width:550px){.benchWrap :is(th,td){font-size:13px;padding:7px 2px}.benchWrap :is(th,td):first-child{width:29%}}
+ 
+.phoneBar,.phoneRailToggle{display:none}
+@media(max-width:760px){
+html{-webkit-text-size-adjust:100%}
+main,header>div{width:100%;padding-inline:10px}
+#brand{padding:12px 0 6px;gap:9px}
+#brand h1{font-size:clamp(19px,5.6vw,24px);gap:8px;letter-spacing:-.7px}
+#brand svg{width:26px;height:26px}
+#brand #dashActions{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;gap:5px}
+#brand #dashActions button,#brand #dashActions #checkNow{padding:6px 2px!important;font-size:13px!important;min-height:40px}
+#tabs,#categories{flex-wrap:nowrap;overflow-x:auto;gap:12px;justify-content:flex-start;scroll-padding-inline:8px}
+#tabs button,#categories button{white-space:nowrap;flex:none;min-height:44px;font-size:14px}
+main :is(section,article,aside,.row,.pulse,.marketSpread,.rightRail,#grid,#insight,#explore,#quick,.scorebox,.chartOpts,.pulseGrid,.benchWrap){min-width:0;max-width:100%}
+main :is(select,input){font-size:16px;max-width:100%;min-width:0;min-height:44px}
+#askbox{margin:10px 0}#ask{flex-wrap:nowrap;gap:6px}#ask input{min-width:0;width:0;padding:9px}#ask button{font-size:13px;padding:8px;min-height:44px}
+#insight #marketHero,#chart,#brief,#allSeries,.scorebox{padding:12px 10px}
+#insight #marketHero h2{font-size:22px}
+#marketHero .heroTools{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;gap:7px}
+#marketHero .heroTools>b{grid-column:1/-1;font-size:14px}
+#marketHero .heroTools :is(select,button){width:100%;padding:7px;min-height:42px}
+#marketHero .recap{display:block;font-size:14px;line-height:1.48;margin:12px 0}
+.phoneBar{display:flex;gap:8px;margin-bottom:12px}
+.phoneBar select{flex:1;width:0}.phoneBar button,.phoneRailToggle{background:#155c56;color:white;padding:8px 10px;min-height:44px}
+#insight #marketHero .heat{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;grid-auto-rows:auto}
+#marketHero .heat>.back{min-height:0;gap:6px;padding:8px}
+#marketHero .heat>.back .tileHead .flipTitle{white-space:normal;line-height:1.2;text-align:left;font-size:14px;min-height:40px;gap:4px;letter-spacing:-.2px}
+#marketHero .currentTile{align-items:flex-start;flex-direction:column;font-size:12px}
+#marketHero .currentTile div b{font-size:14px}#marketHero .currentTile>b{font-size:17px}
+#marketHero .tileDates{font-size:12px;line-height:1.4;min-height:34px;white-space:normal}
+#marketHero .tileChoices{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%}
+body #marketHero .heat>.back .tileChoices button{min-height:38px;font-size:13px}
+#marketHero .statFace table{font-size:12px}#marketHero .statFace tr.hasGap{grid-template-columns:1fr auto;gap:2px}
+#marketHero .statFace tr.hasGap th{grid-column:1/-1}
+#marketHero .statFace tr.hasGap td:nth-child(2){text-align:left}
+.phoneRailToggle{display:block;width:100%}
+#insight .phoneRailToggle[aria-expanded=false]+.rightRail{display:none}
+#insight .marketSpread,#grid,.pulseGrid,#insight .rightRail{grid-template-columns:minmax(0,1fr);gap:10px}
+#grid{margin-top:12px}
+.chartOpts{display:grid;grid-template-columns:minmax(0,1fr);width:100%}
+#chart .chartOpts select{width:100%;max-width:100%}
+#ranges{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#ranges button,#smas button{min-height:40px;padding:6px}
+#chart,#brief,#allSeries,.pulse,#context,#cal,#policy,#insight section:not(#marketHero){overflow-x:auto}
+#plot svg{max-width:100%}
+#metricBlock .benchWrap table{table-layout:auto;white-space:normal}
+#metricBlock .benchWrap :is(td,th){overflow-wrap:normal;word-break:normal;font-size:13px;letter-spacing:0}
+#metricBlock .benchWrap td:not(:first-child){white-space:nowrap}
+#metricBlock .benchWrap th{text-transform:none}
+#allSeries table{font-size:14px}
+#allSeries td,#allSeries th{padding:10px 8px}
+#gloss{max-width:90vw}
+button,select{touch-action:manipulation}
+}
+@media(max-width:359px){
+#insight #marketHero .heat,#cards,.minis{grid-template-columns:minmax(0,1fr)}
+#marketHero .currentTile{flex-direction:row}#marketHero .tileDates{min-height:0}
+}
+@media(min-width:610px) and (max-width:760px){#insight #marketHero .heat{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){#marketHero .heat[data-pocket="0"]>.back:not([data-bucket="0"]){display:none}}
+@media(max-width:760px){#marketHero .heat[data-pocket="1"]>.back:not([data-bucket="1"]){display:none}}
+@media(max-width:760px){#marketHero .heat[data-pocket="2"]>.back:not([data-bucket="2"]){display:none}}
+@media(max-width:760px){#marketHero .heat[data-pocket="3"]>.back:not([data-bucket="3"]){display:none}}
 </style>
 <header><div><div id=brand><h1><svg width=35 height=34 viewBox="0 0 35 34"><path stroke="#a9f8c3" stroke-width="6" d="M4 31V20M13 31V10M22 31V15M31 31V2"/></svg>Daddy’s Daily Digital Dash</h1><div id=dashActions><button aria-haspopup="dialog" onclick="openReading()">Reading ↗</button><button id=themeToggle onclick="toggleTheme()">☾ Dark mode</button><button id=checkNow style="background:#214753;color:#bcffde;padding:4px 9px;border:1px solid #49717c;border-radius:6px;font-size:12px" title="Check for the newest published market snapshot">↻ Refresh</button></div></div><nav id=tabs></nav></div></header>
 <div role="tooltip" id="gloss" hidden></div><main><div id=askbox><form id=ask class=row><input id=query list=suggestions aria-label="Search dashboard" placeholder="Ask about the data… Is credit widening? When is CPI? Dow vs Nasdaq 1Y" autocomplete=off><datalist id=suggestions></datalist><button>Ask the dash ↗</button></form><div id=answer aria-live=polite></div></div>
@@ -721,7 +783,7 @@ function flipMarket(i){
 function tileCard(i){
  const view=tileWindows[i]||tileTerm,t=tileInfo(i,view)
  const name=esc(mapLabels[i]),reverse=turned.has(i)
- const head=`<div class="back" id="tile-${i}" role="group" aria-label="${name}" style="background:linear-gradient(${t.col}0c,${t.col}0c),white;box-shadow:${id===i?'0 0 0 2px #53dfc0':'none'}">
+ const head=`<div class="back" data-bucket="${Math.floor(Object.keys(mapLabels).indexOf(i)/6)}" id="tile-${i}" role="group" aria-label="${name}" style="background:linear-gradient(${t.col}0c,${t.col}0c),white;box-shadow:${id===i?'0 0 0 2px #53dfc0':'none'}">
  <div class=tileHead><button class=flipTitle data-key="${i}" onclick="flipMarket('${i}')" aria-label="Show ${reverse?'chart':'statistics'} for ${name}" title="Show ${reverse?'chart':'statistics'}">${name}<i aria-hidden="true">↻</i></button></div>`
  if(reverse)return head+diagBody(i)+'</div>'
  return head+`<div class=currentTile><div>${t.label}: <b>${t.level}</b></div><b style="color:${t.col}">${esc(t.move)}</b></div>
@@ -751,8 +813,12 @@ function readingRail(){
  return `<aside class="newsRail" aria-label="Market headlines"><div class="railTop"><h2>Key Reading</h2><small>Market headlines</small></div><div class="railItems">${items.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer"><div><b>${esc(s.tag)}</b> · ${esc(s.date.slice(5).replace('-','/'))}</div><strong>${esc(s.title)} ↗</strong><small>${esc(s.publisher)}</small></a>`).join('')||'No saved headlines yet.'}</div><small>Via Google News · Publication dates</small></aside>`
 }
 
+let pocket='0',railOpen=false
+function phoneTools(){
+ return `<div class="phoneBar"><select aria-label="Market tiles" onchange="pocket=this.value;this.parentElement.nextElementSibling.dataset.pocket=pocket">${['US markets','Global stocks','Bonds & credit','Commodities, housing & crypto','All markets'].map((label,j)=>`<option value="${j}" ${pocket===String(j)?'selected':''}>${label}</option>`).join('')}</select><button onclick="document.getElementById('chart').scrollIntoView()">Chart ↓</button></div><div class=heat data-pocket="${pocket}">`
+}
 function marketMap(){
- return '<div class=marketSpread><section id=marketHero><div class="row between"><h2>How markets traded</h2><div class=heroTools><b title="S&amp;P 500 observation time · other feeds have independent dates">'+marketAsOf()+'</b><select aria-label="Tile trend period" onchange="tileTerm=this.value;tileWindows={};expandedTile=\'\';$(\'insight\').innerHTML=marketMap()">'+Object.entries(tileTerms).map(([k,v])=>'<option value="'+k+'" '+(tileTerm===k?'selected':'')+'>'+v+' trend</option>').join('')+'</select><button onclick="saveImage()">Save as PNG ↓</button></div></div><p class=recap>'+esc(recap().join(' '))+'</p><div class=heat>'+Object.keys(mapLabels).filter(i=>data[i]).map(tileCard).join('')+'</div></section><div class=rightRail><div id=reports>'+reports()+'</div>'+readingRail()+'</div></div>'
+ return '<div class=marketSpread><section id=marketHero><div class="row between"><h2>How markets traded</h2><div class=heroTools><b title="S&amp;P 500 observation time · other feeds have independent dates">'+marketAsOf()+'</b><select aria-label="Tile trend period" onchange="tileTerm=this.value;tileWindows={};expandedTile=\'\';$(\'insight\').innerHTML=marketMap()">'+Object.entries(tileTerms).map(([k,v])=>'<option value="'+k+'" '+(tileTerm===k?'selected':'')+'>'+v+' trend</option>').join('')+'</select><button onclick="saveImage()">Save as PNG ↓</button></div></div><p class=recap>'+esc(recap().join(' '))+'</p>'+phoneTools()+Object.keys(mapLabels).filter(i=>data[i]).map(tileCard).join('')+'</div></section><button class=phoneRailToggle aria-expanded="'+railOpen+'" onclick="railOpen=!railOpen;this.setAttribute(&quot;aria-expanded&quot;,String(railOpen));this.textContent=railOpen?&quot;Hide dates &amp; headlines −&quot;:&quot;Key dates &amp; headlines +&quot;">'+(railOpen?'Hide dates &amp; headlines −':'Key dates &amp; headlines +')+'</button><div class=rightRail><div id=reports>'+reports()+'</div>'+readingRail()+'</div></div>'
 }
 
 function statsPanel(i){
