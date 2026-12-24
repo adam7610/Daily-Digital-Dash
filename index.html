@@ -739,7 +739,7 @@ function saveImage(){
  c.textAlign='left'
  })
  txt('Key Upcoming Economic Reports & Dates',20,910,15,'#aff0ce',350)
- txt(Array.from($('reports').querySelectorAll('button:not(.calLink)')).map(b=>b.textContent).join('     ·     '),375,910,15,'white',805)
+ txt(Array.from($('reports').querySelectorAll('button:not(.calLink)')).map(b=>b.dataset.short||b.textContent).join('     ·     '),375,910,15,'white',805)
  const a=document.createElement('a');a.href=$('exportHeat').toDataURL();a.download='Market-brief-'+snapshot+'-'+tileTerm+'.png';a.click()
 }
 const baskets={'Key releases':'CPIAUCNS CPILFENS PCEPI PCEPILFE GDPC1 PAYEMS UNRATE ICSA RSAFS','Labor':'PAYEMS UNRATE ICSA AWHMAN UEMPMEAN JTSJOL','Prices':'CPIAUCNS CPILFENS PCEPI PCEPILFE CUSR0000SAS PPIFIS','Activity':'GDPC1 INDPRO TCU HOUST PERMIT RSAFS AMTMNO W875RX1','Public finances':'GFDEGDQ188S FYFSD FYFSGDA188S FYONGDA188S FYFRGDA188S GCE GOVGDP','Trade':'CAGDP IEABC BOPGSTB BOPGEXP BOPGIMP'}
@@ -934,7 +934,7 @@ $('context').innerHTML=html
 function reports(){
 const policy=['Fed','Congress','EU summit']
 let ns=[...schedule.filter(e=>pendingEvent(e)&&!['Early','Closed',...policy].includes(e.name)).slice(0,4),...policy.map(next).filter(Boolean)].sort((a,b)=>a.d.localeCompare(b.d))
-return '<b>Key Dates</b><button class="calLink" onclick="category=-1;cm=homeMonth;switchTab(9);$(\'cal\').scrollIntoView()">View calendar →</button>'+ns.map(e=>'<button data-key="event'+schedule.indexOf(e)+'" onclick="category=-1;cm='+((Number(e.d.slice(0,4))-2026)*12+Number(e.d.slice(5,7))-12)+';switchTab(9);$(\'cal\').scrollIntoView()">'+(e.name==='Fed'?'FOMC':e.name)+' <strong>'+(e.name==='Fed'?e.d.slice(5,7)+'/'+(+e.d.slice(8)-1)+'–'+e.d.slice(8):e.name==='EU summit'?'01/21–22':e.d.slice(5).replace('-','/'))+'</strong></button>').join('')+(ns.length?'':'No dates listed')
+return '<b>Key Economic &amp; Political Dates</b><button class="calLink" onclick="category=-1;cm=homeMonth;switchTab(9);$(\'cal\').scrollIntoView()">View calendar →</button>'+ns.map(agendaRow).join("")+(ns.length?'':'No dates listed')
 }
 function hideGloss(){$('gloss').hidden=true}
 function showGloss(el,x,y){
@@ -1179,6 +1179,48 @@ function releaseDesk(){
  return '<div class=pulse>'+current+(releases.length?'<details><summary>Dec 23 release recap</summary>'+story+'</details>':story)+'</div>'
 }
 
+let scoreView='SP500'
+function agendaRow(e){
+ const n=e.name,d=e.d,day=+d.slice(8),label=new Date(d+'T12:00Z').toLocaleString('en-US',{month:'short',timeZone:'UTC'})+' '+(n==='Fed'?(day-1)+'–'+day:n==='EU summit'?'21–22':day)
+ const title=({Congress:'120th Congress begins',Fed:'Fed rate decision','EU summit':'European Council summit',JOLTS:'JOLTS · openings, hires & quits',Trade:'US exports, imports & trade gap',Orders:'New US factory orders'})[n]||legend[n]?.[1]||n
+ const detail=({Congress:'Terms begin at noon for all representatives and newly elected senators.',Fed:'FOMC announces its rate decision on day two.','EU summit':'EU leaders meet to discuss shared priorities.'})[n]||[e.period,e.time&&e.time+' '+easternZone(d)].filter(Boolean).join(' · ')
+ return `<button data-short="${n} ${label}" data-key="event${schedule.indexOf(e)}" onclick="category=-1;cm=${(+d.slice(0,4)-2026)*12+Number(d.slice(5,7))-12};switchTab(9);$('cal').scrollIntoView()"><strong>${label}</strong><span>${title}<small>${detail}</small></span></button>`
+}
+function dailyLens(){
+ const k=scoreView,all=k==='SP500',a=data[k],d=last(a)[0],prev=a.at(-2),v=last(a)[1],ret=100*(v/prev[1]-1)
+ const tickers=Object.keys(sectorNames).filter(t=>data[t]?.length>1),perf=t=>100*(end(t)[1]/data[t].at(-2)[1]-1)
+ const list=tickers.filter(t=>data[t]?.length>1&&end(t)[0]===d&&data[t].at(-2)[0]===prev[0]).sort((x,y)=>perf(y)-perf(x))
+ const pct=x=>'<b class="bias b'+Math.sign(x)+'">'+sign(x)+'%</b>'
+ const box=(name,body)=>'<div class=pulse><h3>'+name+'</h3>'+body+'</div>'
+ const head='<div class="row lensHead"><h2>Daily summary scorecard</h2><select aria-label="Scorecard market" onchange="scoreView=this.value;document.getElementById(\'quick\').innerHTML=scorecard(0)">'+['SP500',...tickers].map(t=>'<option value="'+t+'" '+(t===k?'selected':'')+'>'+(sectorNames[t]?sectorNames[t]+' · '+t:'Overall market')+'</option>').join('')+'</select><button style="margin-left:auto" onclick="switchTab(14)">Fed watch · '+evt('Fed')+' →</button></div>'
+ const line='<div class="row lensLine"><b>'+(sectorNames[k]||'S&P 500')+'</b>'+pct(ret)+'<span>'+fmtDate(d)+'</span>'+(list.length?'<span>'+list.filter(t=>perf(t)>0).length+' of '+list.length+' sector ETFs up</span>'+[list[0],last(list)].map(t=>'<span>'+sectorNames[t]+' '+pct(perf(t))+'</span>').join(''):'')+'</div>'
+ let move=''
+ if(all){
+ const bars=(barsFor(k)||[]).filter(p=>dateET(p[0])===d)
+ const pts=[['Prior close',prev[1]]]
+ for(const target of ['09:30','12:00']){
+ const p=bars.find(p=>clock(p[0])===target)
+ if(p&&p!==last(bars))pts.push([target,p[1]])
+ }
+ pts.push(['Latest',v])
+ const rows=pts.slice(1).map(([name,x],j)=>{
+ const delta=x-pts[j][1]
+ return [pts[j][0]+' → '+name,sign(delta),pct(100*delta/prev[1]),Math.abs(ret)<.1?'—':num(100*delta/(v-prev[1]))+'%']
+ })
+ move=box('When the S&P 500 moved',grid(['Window · ET','Points','Return¹','Share of net'],rows)+'<small>¹ Each move as a percentage of the prior close. Negative shares offset the net move. '+(pts.length===2?'Intraday split unavailable.': 'Shares hidden for net moves under ±0.1%.')+'</small>')
+ }else{
+ const ref=new Map(data.SP500),prior=ref.get(d)
+ const rows=[['1 day',prev],['1 week',a.at(-6)],... [1,3,12].map(m=>[m+'M',a.findLast(p=>p[0]<=cut(d,m))])].filter(r=>r[1]).map(([label,[start,x]])=>{
+ const r=100*(v/x-1),b=prior&&ref.get(start)?100*(prior/ref.get(start)-1):null
+ return [label,pct(r),b===null?'—':pct(b),b===null?'—':sign(r-b)+' pp']
+ })
+ move=box('Relative performance',grid(['Period',k,'S&P 500','Gap'],rows))
+ }
+ const ranks=()=>box('Sector ETF returns · '+d,list.map(t=>'<div class="rank8"><span>'+(t===k?'◆ ':'')+sectorNames[t]+'</span><i style="width:'+100*Math.abs(perf(t))/Math.max(.01,...list.map(x=>Math.abs(perf(x))))+'%;background:'+(perf(t)<0?'#e57482':'#32b58c')+'"></i>'+pct(perf(t))+'</div>').join('')||'No matching session')
+ const trends=()=>box(k+' · price trend',grid(['Sessions','Average','Price vs. average'],[20,50,200].filter(n=>a.length>=n).map(n=>{const avg=avgOf(a.slice(-n).map(p=>p[1]));return [n,'$'+num(avg),pct(100*(v/avg-1))]})))
+ return '<div class=lens8>'+head+line+'<div class=pulseGrid>'+(all?move+volumeDesk()+releaseDesk()+riskPulse():move+trends()+releaseDesk()+ranks())+'</div></div>'
+}
+
 function scorecard(k){
  if(k===9)return ''
  let h='',extra=''
@@ -1190,13 +1232,12 @@ function scorecard(k){
  let rows=['EUR','JPY','GBP','CAD'].map(c=>[c+' / USD',fxCache[c]?.has(t)&&fxCache[c].has(b)?sign(100*(fxCache[c].get(b)/fxCache[c].get(t)-1))+'%':'—',b+' → '+t]);h=tiles(rows)
  }else h='<div class="minis">'+cardsByTab[k].split(' ').filter(i=>data[i]).map(mini).join('')+'</div>'
  if(k===1)extra=watchBreadth()
- if(k===0)h=''
- if(k===0)extra='<div class=pulseGrid>'+riskPulse()+volumeDesk()+'</div>'+releaseDesk()+extra
+ if(k===0)return '<section class=scorebox>'+dailyLens()+'</section>'
  if(k===7){
  const a=end('PCEPI'),b=end('PCEPILFE')
  extra+='<div class="inflationStrip"><b>PCE inflation · '+date('PCEPI')+'</b> Headline '+a[1].toFixed(1)+'% YoY · Core '+b[1].toFixed(1)+'% YoY · '+ext('https://www.bea.gov/data/personal-consumption-expenditures-price-index','BEA')+'</div>'
  }
- return '<section class="scorebox"><div class="row between"><h2>'+names[k]+' scorecard</h2>'+(k===0||k===2||k===7?'<button onclick="switchTab(14)">Fed watch · '+evt('Fed')+' →</button>':'')+'</div>'+extra+h+'</section>'
+ return '<section class="scorebox"><div class="row between">'+'<h2>'+names[k]+' scorecard</h2>'+(k===0||k===2||k===7?'<button onclick="switchTab(14)">Fed watch · '+evt('Fed')+' →</button>':'')+'</div>'+extra+h+'</section>'
 }
 function fedDesk(){
  const home='https://www.federalreserve.gov/',d=next('Fed')?.d,f=feed.fedFuture,rateNow=end('DFF'),p=f&&f.meeting===d&&rateNow[0]<=dateET(f.t)&&dateET(f.t)<d&&(Date.parse(dateET(f.t))-Date.parse(rateNow[0]))<7*86400000?(100-f.price-rateNow[1])/.25:null
@@ -1265,7 +1306,7 @@ function table(){
  groups['Business cycle']=cycle.flat()
  groups.All=ids
  }
- $('categories').innerHTML=home?Object.keys(groups).map((name,k)=>'<button aria-pressed="'+(sectionIndex===k)+'" onclick="chooseSection('+k+')">'+name+'</button>').join(''):''
+ $('categories').innerHTML=home?Object.keys(groups).map((name,k)=>'<button aria-pressed="'+(sectionIndex===k)+'" title="'+name+'" onclick="chooseSection('+k+')">'+({'Key indicators':'Key','US Equities':'US stocks','International Equities':'Intl stocks','Credit & premiums':'Credit','Private markets':'Private','Key releases':'Releases','Public finances':'Fiscal','Business cycle':'Cycle'}[name]||name)+'</button>').join(''):''
  $('categories').style.display=home?'flex':'none'
  $('prior').hidden=true
  let a=(home?Object.values(groups)[sectionIndex]:group()).filter(i=>data[i]).filter(i=>!$('filter').selectedIndex||meta[i][2]==$('filter').value);if(tab=='Business cycle')$('cards').innerHTML='';$('rows').innerHTML=a.map(i=>{let [d,v]=end(i),vs=data[i].filter(x=>x[0]>=cut(d,12)).map(x=>x[1]),l=Math.min(...vs),h=Math.max(...vs);return '<tr class="'+(id==i?'selected':'')+'" onclick="pick(\''+i+'\');$(\'chart\').scrollIntoView({behavior:\'smooth\'})"><td><button data-key="'+i+'">'+meta[i][0]+(proxy.includes(i)?' †':'')+'</button></td><td>'+meta[i][2]+'</td><td>'+sparkCell(i)+'</td><td>'+date(i)+'</td><td><b>'+val(i,v)+'</b></td>'+[0,1,3,12].map(m=>priorCell(i,m)).join('')+'<td><div style="height:4px;background:#d7e1e2;border-radius:5px"><div style="width:9px;height:9px;border-radius:50%;background:#185964;position:relative;top:-3px;left:'+92*(v-l)/(h-l||1)+'%"></div></div></td></tr>'}).join('')||'<tr><td colspan=10>No matches. Try All indicators or another category.</td></tr>'}
