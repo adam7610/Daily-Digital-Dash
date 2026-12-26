@@ -335,7 +335,22 @@ body #marketHero .heat>.back .tileChoices button{min-height:38px;font-size:13px}
 #marketHero .statFace tr.hasGap th{grid-column:1/-1}
 #marketHero .statFace tr.hasGap td:nth-child(2){text-align:left}
 .phoneRailToggle{display:block;width:100%}
-#insight .phoneRailToggle[aria-expanded=false]+.rightRail{display:none}
+#insight .rightRail .phoneRailToggle[aria-expanded=false]+*{display:none!important}
+#insight .rightRail .phoneRailToggle{display:flex;align-items:center;justify-content:space-between;text-align:left;font-size:16px;font-weight:700;background:#684815;color:white}
+#insight .phoneRailToggle[aria-controls=mobileNews]{background:#304d88}
+.phoneRailToggle:after{content:"+";font-size:22px}
+.phoneRailToggle[aria-expanded=true]:after{content:"−"}
+#insight #reports>b,#insight #mobileNews .railTop{display:none}
+#insight #mobileNews{overflow:visible;contain:none}
+body .econMobile .scroller table,body .econMobile tbody{display:block;width:100%;min-width:0}
+.econMobile thead{display:none}
+body .econMobile tbody tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid #8195a6;padding:10px 0;gap:5px}
+body .econMobile tbody tr td,body .econMobile td :is(a,b,button,span){white-space:normal;font-size:16px!important;line-height:1.4;color:inherit!important;opacity:1;overflow-wrap:anywhere;text-align:left;padding:0;border:none}
+body .econMobile td:first-child{grid-column:1/-1;font-weight:700}
+body .econMobile td:not(:first-child):before{content:attr(data-caption);display:block;font-size:14px;font-weight:600}
+body .econMobile td:nth-child(2){font-size:14px!important}
+body .econMobile td a{text-decoration:underline}
+body .econMobile h3{margin-top:14px}
 #insight .marketSpread,#grid,.pulseGrid,#insight .rightRail{grid-template-columns:minmax(0,1fr);gap:10px}
 #grid{margin-top:12px}
 .chartOpts{display:grid;grid-template-columns:minmax(0,1fr);width:100%}
@@ -649,7 +664,7 @@ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const panel=(title,body,note='')=>'<section><h2>'+title+'</h2>'+body+(note?'<div class=note>'+note+'</div>':'')+'</section>'
 const ext=(url,title)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+title+' ↗</a>'
 const tiles=rows=>'<div class=metrics>'+rows.map(([n,v,t])=>'<div class=metric>'+n+'<strong>'+v+'</strong><small>'+t+'</small></div>').join('')+'</div>'
-const grid=(cols,rows)=>'<div class=scroller><table><thead><tr>'+cols.map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+const grid=(cols,rows,captions=false)=>'<div class=scroller><table><thead><tr>'+cols.map(n=>'<th>'+n+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map((x,i)=>(captions?'<td data-caption="'+cols[i]+'">':'<td>')+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 const heat=(z,scale=1)=>!Number.isFinite(z)||!z?'#ffffff':'rgba('+(z>0?'32,187,129':'236,84,93')+','+Math.min(.43,.45*Math.abs(z)/scale)+')'
 function tone(i,m=0){
  let b=comparison(i,m)
@@ -810,15 +825,15 @@ function readingRail(){
   }
  }
  const items=stories.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8)
- return `<aside class="newsRail" aria-label="Market headlines"><div class="railTop"><h2>Key Reading</h2><small>Market headlines</small></div><div class="railItems">${items.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer"><div><b>${esc(s.tag)}</b> · ${esc(s.date.slice(5).replace('-','/'))}</div><strong>${esc(s.title)} ↗</strong><small>${esc(s.publisher)}</small></a>`).join('')||'No saved headlines yet.'}</div><small>Via Google News · Publication dates</small></aside>`
+ return `<aside id=mobileNews class="newsRail" aria-label="Market headlines"><div class="railTop"><h2>Key Reading</h2><small>Market headlines</small></div><div class="railItems">${items.map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer"><div><b>${esc(s.tag)}</b> · ${esc(s.date.slice(5).replace('-','/'))}</div><strong>${esc(s.title)} ↗</strong><small>${esc(s.publisher)}</small></a>`).join('')||'No saved headlines yet.'}</div><small>Via Google News · Publication dates</small></aside>`
 }
 
-let pocket='0',railOpen=false
+let pocket='0',railOpen=true,readingOpen=false
 function phoneTools(){
  return `<div class="phoneBar"><select aria-label="Market tiles" onchange="pocket=this.value;this.parentElement.nextElementSibling.dataset.pocket=pocket">${['US markets','Global stocks','Bonds & credit','Commodities, housing & crypto','All markets'].map((label,j)=>`<option value="${j}" ${pocket===String(j)?'selected':''}>${label}</option>`).join('')}</select><button onclick="document.getElementById('chart').scrollIntoView()">Chart ↓</button></div><div class=heat data-pocket="${pocket}">`
 }
 function marketMap(){
- return '<div class=marketSpread><section id=marketHero><div class="row between"><h2>How markets traded</h2><div class=heroTools><b title="S&amp;P 500 observation time · other feeds have independent dates">'+marketAsOf()+'</b><select aria-label="Tile trend period" onchange="tileTerm=this.value;tileWindows={};expandedTile=\'\';$(\'insight\').innerHTML=marketMap()">'+Object.entries(tileTerms).map(([k,v])=>'<option value="'+k+'" '+(tileTerm===k?'selected':'')+'>'+v+' trend</option>').join('')+'</select><button onclick="saveImage()">Save as PNG ↓</button></div></div><p class=recap>'+esc(recap().join(' '))+'</p>'+phoneTools()+Object.keys(mapLabels).filter(i=>data[i]).map(tileCard).join('')+'</div></section><button class=phoneRailToggle aria-expanded="'+railOpen+'" onclick="railOpen=!railOpen;this.setAttribute(&quot;aria-expanded&quot;,String(railOpen));this.textContent=railOpen?&quot;Hide dates &amp; headlines −&quot;:&quot;Key dates &amp; headlines +&quot;">'+(railOpen?'Hide dates &amp; headlines −':'Key dates &amp; headlines +')+'</button><div class=rightRail><div id=reports>'+reports()+'</div>'+readingRail()+'</div></div>'
+ return '<div class=marketSpread><section id=marketHero><div class="row between"><h2>How markets traded</h2><div class=heroTools><b title="S&amp;P 500 observation time · other feeds have independent dates">'+marketAsOf()+'</b><select aria-label="Tile trend period" onchange="tileTerm=this.value;tileWindows={};expandedTile=\'\';$(\'insight\').innerHTML=marketMap()">'+Object.entries(tileTerms).map(([k,v])=>'<option value="'+k+'" '+(tileTerm===k?'selected':'')+'>'+v+' trend</option>').join('')+'</select><button onclick="saveImage()">Save as PNG ↓</button></div></div><p class=recap>'+esc(recap().join(' '))+'</p>'+phoneTools()+Object.keys(mapLabels).filter(i=>data[i]).map(tileCard).join('')+'</div></section><div class=rightRail><button class=phoneRailToggle aria-controls="reports" aria-expanded="'+railOpen+'" onclick="railOpen=!railOpen;this.setAttribute(&quot;aria-expanded&quot;,String(railOpen))">Key Economic &amp; Political Dates</button><div id=reports>'+reports()+'</div><button class=phoneRailToggle aria-controls="mobileNews" aria-expanded="'+readingOpen+'" onclick="readingOpen=!readingOpen;this.setAttribute(&quot;aria-expanded&quot;,String(readingOpen))">Key Reading</button>'+readingRail()+'</div></div>'
 }
 
 function statsPanel(i){
@@ -1322,9 +1337,10 @@ function releaseDesk(){
  const suffix=({GDPC1:' · ann.',PAYEMS:' · jobs',RSAFS:' · MoM',INDPRO:' · MoM',HOUST:' · MoM'})[k]||''
  return [drill(k)+suffix,date(k),'<b>'+fmt(-1)+'</b>',fmt(-2)]
  })
- const current='<h3>Latest economic readings</h3>'+grid(['Indicator','Period','Latest','Prior'],readings.slice(0,8))+'<details><summary>Producer prices, sales, output & housing</summary>'+grid(['Indicator','Period','Latest','Prior'],readings.slice(8))+'</details>'
- const story='<h3>'+(today===recapDay?'Today’s economic releases':'Release recap')+' · Dec 23, 2026</h3>'+grid(['Release','Actual','Consensus','Surprise'],rows)+'<small>'+ext('https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026','BEA · PCE')+' · '+ext('https://www.bea.gov/index.php/news/2026/gdp-third-estimate-industries-corporate-profits-state-gdp-and-state-personal-income-3rd','BEA · GDP')+' · '+ext('https://ca.marketscreener.com/news/dollar-holds-near-21-month-high-ahead-of-final-us-inflation-reading-of-the-year-ce7959dadd8dfe26','Reuters · PCE poll')+' · '+ext('https://www.wsj.com/economy/trade/treasurys-steady-european-bond-yields-mostly-higher-ahead-of-u-s-data-367be91a','WSJ · GDP consensus')+'</small>'
- return '<div class=pulse>'+current+'<details><summary>Dec 23, 2026 · actual vs. forecast</summary>'+story+'</details></div>' 
+ const econGrid=(cols,rows)=>grid(cols,rows,true)
+ const current='<h3>Latest economic readings</h3>'+econGrid(['Indicator','Period','Latest','Prior'],readings.slice(0,8))+'<h3>Producer prices, sales, output & housing</h3>'+econGrid(['Indicator','Period','Latest','Prior'],readings.slice(8))
+ const story='<h3>'+(today===recapDay?'Today’s economic releases':'Release recap')+' · Actual vs. forecast · Dec 23, 2026</h3>'+econGrid(['Release','Actual','Forecast','Surprise'],rows)+'<small>'+ext('https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026','BEA · PCE')+' · '+ext('https://www.bea.gov/index.php/news/2026/gdp-third-estimate-industries-corporate-profits-state-gdp-and-state-personal-income-3rd','BEA · GDP')+' · '+ext('https://ca.marketscreener.com/news/dollar-holds-near-21-month-high-ahead-of-final-us-inflation-reading-of-the-year-ce7959dadd8dfe26','Reuters · PCE poll')+' · '+ext('https://www.wsj.com/economy/trade/treasurys-steady-european-bond-yields-mostly-higher-ahead-of-u-s-data-367be91a','WSJ · GDP consensus')+'</small>'
+ return '<div class="pulse econMobile">'+current+story+'</div>'
 }
 
 let scoreView='SP500'
